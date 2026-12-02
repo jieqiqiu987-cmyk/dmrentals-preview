@@ -1,7 +1,15 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-11-20T01:01:08+08:00",
+  "updatedAt": "2026-12-02T10:08:03+08:00",
   "sites": [
+    {
+      "slug": "merchant-asset-access",
+      "name": "商家资产管理接入",
+      "summary": "展示商家资产系统创建、关联、账号角色和订单发货交互及规则。",
+      "path": "previews/merchant-asset-access/",
+      "createdAt": "2026-12-02T10:08:03+08:00",
+      "updatedAt": "2026-12-02T10:08:03+08:00"
+    },
     {
       "slug": "transit-dispatch-rule",
       "name": "在途规则派单链路优化",
