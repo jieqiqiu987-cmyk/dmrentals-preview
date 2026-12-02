@@ -1,7 +1,15 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-02T10:08:03+08:00",
+  "updatedAt": "2026-12-02T14:47:33+08:00",
   "sites": [
+    {
+      "slug": "nearby-dispatch-rules",
+      "name": "就近派单规则需求",
+      "summary": "集中展示自动派单及在途配置、品类缺货与就近策略、活动和CRM库存，并提供配置驱动的派单模拟。",
+      "path": "previews/nearby-dispatch-rules/",
+      "createdAt": "2026-11-16T18:55:19+08:00",
+      "updatedAt": "2026-12-02T14:47:33+08:00"
+    },
     {
       "slug": "merchant-asset-access",
       "name": "商家资产管理接入",
@@ -25,14 +33,6 @@
       "path": "previews/activity-product-inventory/",
       "createdAt": "2026-11-04T13:42:34+08:00",
       "updatedAt": "2026-11-19T18:54:01+08:00"
-    },
-    {
-      "slug": "nearby-dispatch-rules",
-      "name": "就近派单规则需求",
-      "summary": "展示同城优先派单、转单顺序与首派流量额度，并提供配置校验和连续订单模拟。",
-      "path": "previews/nearby-dispatch-rules/",
-      "createdAt": "2026-11-16T18:55:19+08:00",
-      "updatedAt": "2026-11-16T19:32:27+08:00"
     },
     {
       "slug": "dispatch-data-export",
