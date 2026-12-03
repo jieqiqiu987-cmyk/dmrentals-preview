@@ -1,6 +1,6 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-03T06:34:30.539Z",
+  "updatedAt": "2026-12-03T07:15:52.009Z",
   "sites": [
     {
       "slug": "order-fee-display",
@@ -8,7 +8,7 @@
       "summary": "展示三端订单列表与详情的费用字段、悬浮说明及商家订单备注隐藏规则。",
       "path": "previews/order-fee-display/",
       "createdAt": "2026-12-03T06:07:45.251Z",
-      "updatedAt": "2026-12-03T06:34:30.539Z"
+      "updatedAt": "2026-12-03T07:15:52.009Z"
     },
     {
       "slug": "nearby-dispatch-rules",
