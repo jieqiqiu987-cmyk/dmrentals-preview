@@ -1,14 +1,14 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-03T06:07:45.251Z",
+  "updatedAt": "2026-12-03T06:34:30.539Z",
   "sites": [
     {
       "slug": "order-fee-display",
       "name": "订单费用字段调整",
-      "summary": "展示运营后台、商家后台及 CRM 订单列表与详情的费用字段和悬浮说明。",
+      "summary": "展示三端订单列表与详情的费用字段、悬浮说明及商家订单备注隐藏规则。",
       "path": "previews/order-fee-display/",
       "createdAt": "2026-12-03T06:07:45.251Z",
-      "updatedAt": "2026-12-03T06:07:45.251Z"
+      "updatedAt": "2026-12-03T06:34:30.539Z"
     },
     {
       "slug": "nearby-dispatch-rules",
