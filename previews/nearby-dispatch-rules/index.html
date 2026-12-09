@@ -459,6 +459,9 @@
 .wait-policy-shared{margin-top:14px}.wait-policy-shared .config-saved-row{gap:12px;align-items:flex-start}.wait-policy-stores{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 16px}.wait-policy-duration{display:flex;align-items:center;gap:12px;font-size:12px;color:#45515e;flex-wrap:wrap}.wait-policy-duration input{width:75px;border:1px solid #d4dfe8;border-radius:4px;padding:7px;color:inherit;background:#fff}.wait-policy-duration input:disabled{background:#edf0f3}.wait-policy-shared>.config-help{line-height:1.8}@media(max-width:760px){.wait-policy-stores{gap:10px}}
 
 .wait-policy-saved-duration{margin-top:6px}
+.prd .prd-module-links{display:inline;font-size:11px;font-weight:400;line-height:1.8;margin-left:6px;overflow-wrap:anywhere}
+.prd .prd-module-links button{appearance:none;border:0;background:transparent;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.prd .prd-module-links button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
 
 .category-cascade-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;height:38px;padding:0 12px;border:1px solid #d8e2e9;border-radius:5px;background:#fff;color:#50635a;font:13px inherit;text-align:left;cursor:pointer}.category-cascade-trigger>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.category-cascade-trigger>span:last-child{color:#a6b1bd}.category-cascade-trigger[aria-expanded=true]{border-color:#55c667;box-shadow:0 0 0 2px #55c6670d}.category-cascade-popup{position:fixed;z-index:300;background:#fff;border:1px solid #dce4ec;border-radius:5px;box-shadow:0 7px 25px #28433a22;color:#59655f;font-family:inherit;overflow:hidden}.category-cascade-columns{display:flex;max-height:280px}.category-cascade-column{flex:1;min-width:0;overflow:auto;border-right:1px solid #e4e9ee;padding:7px 0;max-height:280px;min-height:180px}.category-cascade-column:last-child{border:0}.category-cascade-option{display:flex;align-items:center}.category-cascade-option.is-browsing{background:#f5f7fa}.category-cascade-option>[role=radio]{display:flex;align-items:center;gap:11px;min-width:0;flex:1;padding:12px 13px;border:0;background:none;color:inherit;font:13px/1.6 inherit;text-align:left;cursor:pointer}.category-cascade-option>[role=radio]>span:last-child{overflow-wrap:anywhere}.category-cascade-radio{width:14px;height:14px;border:1px solid #d4dce4;border-radius:50%;background:#fff;flex:none}.category-cascade-option [aria-checked=true] .category-cascade-radio{border:4px solid #55c667}.category-cascade-option [aria-disabled=true] .category-cascade-radio{opacity:.4}.category-cascade-expand{border:0;background:none;color:#7e8b83;padding:10px 12px;font-size:20px;cursor:pointer}.category-cascade-empty{padding:12px;color:#a1aaa5;font-size:12px}.category-cascade-footer{display:flex;justify-content:space-between;padding:9px 12px;border-top:1px solid #e8edf0;font-size:11px;color:#9aa59f}.category-cascade-footer button{border:0;background:none;color:#47af66;font-size:12px;cursor:pointer}.category-cascade-field{display:grid;gap:7px;min-width:0;color:#607669;font-size:12px}.category-cascade-mount{min-width:0}.category-cascade-popup button:focus-visible{outline:2px solid #8fc9a0;outline-offset:-2px}@media(max-width:760px){.category-cascade-option>[role=radio]{gap:5px;padding:10px 6px;font-size:11px}.category-cascade-radio{width:12px;height:12px}.category-cascade-expand{padding:10px 6px}.category-cascade-trigger{font-size:12px}}
 
@@ -2120,15 +2123,15 @@ function activityDateValue(value,end=false){return value.length===10?value+(end?
 document.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{if(!e.target.closest(&#x27;#activityRangePopup&#x27;)&amp;&amp;!e.target.closest(&#x27;#activityRangeTrigger&#x27;))activityCloseCalendar()});document.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Escape&#x27;&amp;&amp;activityCalendarDraft){activityCloseCalendar();document.getElementById(&#x27;activityRangeTrigger&#x27;).focus()}});window.addEventListener(&#x27;resize&#x27;,activityCloseCalendar);
 
 // Runs only inside the lazily loaded activity-stock iframe.
-let activityDispatchLinks=[],activityLinkQuery=&#x27;all&#x27;,activityUpdatedStart=&#x27;&#x27;,activityUpdatedEnd=&#x27;&#x27;;
+let activityDispatchLinks=[],activityLinkQuery=&#x27;&#x27;,activityUpdatedStart=&#x27;&#x27;,activityUpdatedEnd=&#x27;&#x27;;
 const activityLinkMatches=x=&gt;activityDispatchLinks.filter(r=&gt;r.productId===String(x.productId)&amp;&amp;r.merchantIds.includes(String(x.merchantCode)));
-function activityExtraMatch(x){const date=activityDateValue(latestInventoryRecord(x)),linked=activityLinkMatches(x).length&gt;0;return (!activityUpdatedStart||date&gt;=activityDateValue(activityUpdatedStart))&amp;&amp;(!activityUpdatedEnd||date&lt;=activityDateValue(activityUpdatedEnd,true))&amp;&amp;(activityLinkQuery===&#x27;all&#x27;||linked===(activityLinkQuery===&#x27;yes&#x27;));}
+function activityExtraMatch(x){const date=activityDateValue(latestInventoryRecord(x)),linked=activityLinkMatches(x).length&gt;0;return (!activityUpdatedStart||date&gt;=activityDateValue(activityUpdatedStart))&amp;&amp;(!activityUpdatedEnd||date&lt;=activityDateValue(activityUpdatedEnd,true))&amp;&amp;(!activityLinkQuery||linked===(activityLinkQuery===&#x27;yes&#x27;));}
 const originalActivityGroupProducts=groupProducts;groupProducts=rows=&gt;originalActivityGroupProducts(rows.filter(activityExtraMatch));
 const originalActivityProductRow=rowProductGroup;rowProductGroup=group=&gt;originalActivityProductRow(group).replace(&#x27;&lt;th&gt;是否可派单&lt;/th&gt;&#x27;,&#x27;&lt;th&gt;是否可派单&lt;/th&gt;&lt;th&gt;是否关联派单规则&lt;/th&gt;&#x27;);
 const originalActivityMerchantRow=rowMerchantOps;rowMerchantOps=x=&gt;{const links=activityLinkMatches(x),platforms=[...new Set(links.map(r=&gt;r.platform))];const cell=&#x27;&lt;td class=&quot;activity-dispatch-association&quot;&gt;&#x27;+(platforms.length?platforms.map(platform=&gt;&#x27;&lt;button type=&quot;button&quot; class=&quot;btn text activity-rule-link&quot; data-product-id=&quot;&#x27;+esc(x.productId)+&#x27;&quot; data-platform=&quot;&#x27;+platform+&#x27;&quot;&gt;已关联&#x27;+(platforms.length&gt;1?&#x27; · &#x27;+(platform===&#x27;fast&#x27;?&#x27;快租&#x27;:&#x27;闪租&#x27;):&#x27;&#x27;)+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;):&#x27;&lt;span class=&quot;activity-unlinked&quot;&gt;未关联&lt;/span&gt;&#x27;)+&#x27;&lt;/td&gt;&#x27;;return originalActivityMerchantRow(x).replace(&#x27;&lt;td&gt;&lt;button class=&quot;btn text&quot; data-action=&quot;stock-records&quot;&#x27;,cell+&#x27;&lt;td&gt;&lt;button class=&quot;btn text&quot; data-action=&quot;stock-records&quot;&#x27;);};
-const extraFilters=document.createElement(&#x27;div&#x27;);extraFilters.innerHTML=&#x27;&lt;label class=&quot;filter-field activity-updated-field&quot;&gt;&lt;span&gt;最近更新时间&lt;/span&gt;&lt;button type=&quot;button&quot; id=&quot;activityRangeTrigger&quot; class=&quot;activity-date-range&quot; aria-haspopup=&quot;dialog&quot; aria-expanded=&quot;false&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;◷&lt;/span&gt;&lt;span id=&quot;activityRangeText&quot;&gt;开始时间 － 结束时间&lt;/span&gt;&lt;/button&gt;&lt;input type=&quot;hidden&quot; id=&quot;activityUpdatedStart&quot;&gt;&lt;input type=&quot;hidden&quot; id=&quot;activityUpdatedEnd&quot;&gt;&lt;/label&gt;&lt;label class=&quot;filter-field activity-linked-field&quot;&gt;&lt;span&gt;是否关联派单规则&lt;/span&gt;&lt;select id=&quot;activityLinkedFilter&quot;&gt;&lt;option value=&quot;all&quot;&gt;全部&lt;/option&gt;&lt;option value=&quot;yes&quot;&gt;已关联&lt;/option&gt;&lt;option value=&quot;no&quot;&gt;未关联&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&#x27;;
+const extraFilters=document.createElement(&#x27;div&#x27;);extraFilters.innerHTML=&#x27;&lt;label class=&quot;filter-field activity-updated-field&quot;&gt;&lt;span&gt;最近更新时间&lt;/span&gt;&lt;button type=&quot;button&quot; id=&quot;activityRangeTrigger&quot; class=&quot;activity-date-range&quot; aria-haspopup=&quot;dialog&quot; aria-expanded=&quot;false&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;◷&lt;/span&gt;&lt;span id=&quot;activityRangeText&quot;&gt;开始时间 － 结束时间&lt;/span&gt;&lt;/button&gt;&lt;input type=&quot;hidden&quot; id=&quot;activityUpdatedStart&quot;&gt;&lt;input type=&quot;hidden&quot; id=&quot;activityUpdatedEnd&quot;&gt;&lt;/label&gt;&lt;label class=&quot;filter-field activity-linked-field&quot;&gt;&lt;span&gt;是否关联派单规则&lt;/span&gt;&lt;select id=&quot;activityLinkedFilter&quot;&gt;&lt;option value=&quot;&quot;&gt;请选择关联状态&lt;/option&gt;&lt;option value=&quot;yes&quot;&gt;已关联&lt;/option&gt;&lt;option value=&quot;no&quot;&gt;未关联&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&#x27;;
 const activityFilterGrid=document.querySelector(&#x27;#opsFilters .filter-grid&#x27;),activityFilterActions=activityFilterGrid.querySelector(&#x27;.filter-actions&#x27;);for(const field of [...extraFilters.children])activityFilterGrid.insertBefore(field,activityFilterActions);const activityFilterError=document.createElement(&#x27;p&#x27;);activityFilterError.id=&#x27;activityFilterError&#x27;;activityFilterError.hidden=true;activityFilterError.setAttribute(&#x27;role&#x27;,&#x27;alert&#x27;);activityFilterGrid.after(activityFilterError);document.getElementById(&#x27;activityRangeTrigger&#x27;).onclick=activityOpenCalendar;
-const originalActivityRender=render;render=function(){originalActivityRender();if(mode!==&#x27;ops&#x27;)return;document.getElementById(&#x27;activityUpdatedStart&#x27;).value=activityUpdatedStart;document.getElementById(&#x27;activityUpdatedEnd&#x27;).value=activityUpdatedEnd;document.getElementById(&#x27;activityLinkedFilter&#x27;).value=activityLinkQuery;activityRangeLabel();const search=document.getElementById(&#x27;searchFilters&#x27;),reset=document.getElementById(&#x27;resetFilters&#x27;),originalSearch=search.onclick,originalReset=reset.onclick;search.onclick=()=&gt;{const start=document.getElementById(&#x27;activityUpdatedStart&#x27;).value,end=document.getElementById(&#x27;activityUpdatedEnd&#x27;).value,error=document.getElementById(&#x27;activityFilterError&#x27;);if(start&amp;&amp;end&amp;&amp;activityDateValue(start)&gt;activityDateValue(end,true)){error.textContent=&#x27;开始日期不能晚于结束日期。&#x27;;error.hidden=false;return;}error.hidden=true;activityUpdatedStart=start;activityUpdatedEnd=end;activityLinkQuery=document.getElementById(&#x27;activityLinkedFilter&#x27;).value;originalSearch();};reset.onclick=()=&gt;{activityUpdatedStart=&#x27;&#x27;;activityUpdatedEnd=&#x27;&#x27;;activityLinkQuery=&#x27;all&#x27;;document.getElementById(&#x27;activityFilterError&#x27;).hidden=true;originalReset();};};
+const originalActivityRender=render;render=function(){originalActivityRender();if(mode!==&#x27;ops&#x27;)return;document.getElementById(&#x27;activityUpdatedStart&#x27;).value=activityUpdatedStart;document.getElementById(&#x27;activityUpdatedEnd&#x27;).value=activityUpdatedEnd;document.getElementById(&#x27;activityLinkedFilter&#x27;).value=activityLinkQuery;activityRangeLabel();const search=document.getElementById(&#x27;searchFilters&#x27;),reset=document.getElementById(&#x27;resetFilters&#x27;),originalSearch=search.onclick,originalReset=reset.onclick;search.onclick=()=&gt;{const start=document.getElementById(&#x27;activityUpdatedStart&#x27;).value,end=document.getElementById(&#x27;activityUpdatedEnd&#x27;).value,error=document.getElementById(&#x27;activityFilterError&#x27;);if(start&amp;&amp;end&amp;&amp;activityDateValue(start)&gt;activityDateValue(end,true)){error.textContent=&#x27;开始日期不能晚于结束日期。&#x27;;error.hidden=false;return;}error.hidden=true;activityUpdatedStart=start;activityUpdatedEnd=end;activityLinkQuery=document.getElementById(&#x27;activityLinkedFilter&#x27;).value;originalSearch();};reset.onclick=()=&gt;{activityUpdatedStart=&#x27;&#x27;;activityUpdatedEnd=&#x27;&#x27;;activityLinkQuery=&#x27;&#x27;;document.getElementById(&#x27;activityFilterError&#x27;).hidden=true;originalReset();};};
 document.addEventListener(&#x27;click&#x27;,event=&gt;{const link=event.target.closest(&#x27;.activity-rule-link&#x27;);if(link)parent.postMessage({type:&#x27;dispatch-activity-open-product&#x27;,platform:link.dataset.platform,productId:link.dataset.productId},&#x27;*&#x27;);});
 window.addEventListener(&#x27;message&#x27;,event=&gt;{if(event.source!==parent||event.data?.type!==&#x27;dispatch-activity-rules&#x27;)return;activityDispatchLinks=Array.isArray(event.data.rules)?event.data.rules:[];render();});
 render();parent.postMessage({type:&#x27;dispatch-activity-ready&#x27;,products:stock.map(x=&gt;({productId:String(x.productId),product:x.product,merchantId:String(x.merchantCode),merchant:x.merchant}))},&#x27;*&#x27;);
@@ -3692,10 +3695,7 @@ function renderCrmProductList(){
                   <li>定时启停至少保存一个完整时段才生效。已有历史时段时，取消编辑恢复已保存时段并保留勾选。启用定时启停时，删空全部时段不可保存。</li>
                 </ul>
               </li>
-            </ol></details>
-  </li>
-</ol>
-
+            </ol>
           </section>
 
         </section>
@@ -5182,10 +5182,37 @@ for(const k of ['auto','transit']){
 const simClone=value=>JSON.parse(JSON.stringify(value));
 const simEscape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// Cross-references from shared stock requirements to their business prototypes.
+const prdModuleTargets={
+ autoStock:{view:'switch',selector:'#autoStockPolicy',label:'2 总配置原型'},
+ transitStock:{view:'transit',selector:'#transitStockPolicy',label:'3 在途规则配置'},
+ autoRules:{view:'auto',selector:'#autoView',label:'1 自动派单规则'},
+ nearby:{view:'switch',selector:'#globalNearbyPolicy',label:'2 总配置原型'},
+ transitRules:{view:'transit',selector:'#transitView',label:'3 在途规则配置'},
+ activityStock:{view:'activity',selector:'#activityFrameMount',label:'4 活动商品库存'}
+};
+function prdModuleLinks(keys,reviewClass=''){
+ return '<span class="prd-module-links '+reviewClass+'">【关联 '+keys.map(key=>'<button type="button" data-prd-module="'+key+'" title="跳转到'+prdModuleTargets[key].label+'">'+prdModuleTargets[key].label+'</button>').join('、')+'】</span>';
+}
+document.getElementById('prdContent').addEventListener('click',event=>{
+ const button=event.target.closest('[data-prd-module]');
+ if(!button)return;
+ const target=prdModuleTargets[button.dataset.prdModule];
+ if(!target)return;
+ switchView(target.view);
+ requestAnimationFrame(()=>{
+  const module=document.querySelector(target.selector);
+  if(!module)return;
+  module.scrollIntoView({block:'center',inline:'nearest'});
+  if(!module.hasAttribute('tabindex'))module.setAttribute('tabindex','-1');
+  module.focus({preventScroll:true});
+ });
+});
+
 copy.activity={stage:'运营后台 · 活动商品库存',desc:'沿用活动库存原型，补充派单库存校验、阈值与锁库规则。',crumb:'活动商品库存',prd:'活动库存 · 本次新增规则'};
-const addedStockPrd=`<section class="prd-section"><h3>活动商品派单库存校验 <span class="new-tag">本次新增 · 设计中</span></h3><p>每次派单重新判断：当前商品为活动商品、目标商家报名该商品对应活动。两项同时满足才校验该商家关联商品的当前可用库存；非活动匹配沿用原逻辑。</p></section><section class="prd-section"><h3>系统派单判断</h3><div class="prd-table-wrap"><table class="prd-table"><tr><th>条件</th><th>自动派单 / 在途</th><th>转单池手动</th></tr><tr><td>可用 ≥ 下单数量</td><td>正常参与派单</td><td>允许</td></tr><tr class=""><td>库存不足，未启用或未命中任何品类配置</td><td>跳过商家</td><td>允许</td></tr><tr class=""><td>已启用且命中品类，缺货数量 ≤ 向下取整（下单数量×命中比例）（含等于）</td><td>允许参与派单</td><td>允许</td></tr><tr class=""><td>已启用且命中品类，缺货数量 ＞ 向下取整（下单数量×命中比例）</td><td>跳过商家</td><td>允许</td></tr><tr class=""><td>可用为0或负数，已启用且命中品类配置</td><td>同样按缺货差额÷下单数量判断：零库存为100%，负库存超过100%；不超过本组阈值可派，超过则跳过</td><td>允许，实际派单仍锁库</td></tr></table></div></section><section class="prd-section"><h3 class="">活动商家缺货派单品类配置</h3><p class="">仅当当前商品为活动商品、目标商家已报名该商品对应活动时，本配置才参与缺货派单判断；非活动匹配商家沿用原派单逻辑。</p><p class="">按商品所属品类路径匹配：三级配置优先，未配三级取二级，未配二级取一级。父级配置适用于全部下级品类，已单独配置的下级优先；不同层级比例不叠加、不取最大或最小。</p><p class="">未命中任何品类配置且库存不足时，跳过该商家；库存充足正常参与派单。新增行的20%仅为输入初始值，必须选定品类并保存后生效。</p><div class="prd-table-wrap"><table class="prd-table "><tr><th>配置</th><th>生效范围</th></tr><tr><td>一级“手机”：25%</td><td>未命中更深配置的下级品类使用25%</td></tr><tr><td>手机 / 二级品类A：15%</td><td>该二级下未单独配置的三级使用15%</td></tr><tr><td>手机 / 二级品类A / 智能手机：10%</td><td>该三级使用10%；兄弟三级仍用二级15%</td></tr><tr><td>删除三级配置</td><td>恢复使用二级；二级也未配置则继续找一级</td></tr><tr><td>各级均未配置</td><td class="">无命中比例；库存不足不派</td></tr></table></div><p class="">操作：添加品类配置 → 可停留在任意一级 → 填写正整数比例 → 添加到列表 / 完成编辑 → 保存本组配置。父子级可同时存在，同一品类重复时提示“该品类已配置，请编辑现有配置”。编辑区取消只取消本条草稿；“取消修改”恢复本组已保存配置。保存时仍需校验重复品类和比例。</p><p class="">缺货数量＝下单数量－可用库存；允许缺货数量＝向下取整（下单数量×命中品类比例）。缺货数量不超过允许缺货数量时可派；计算结果有小数时向下取整，例如下单7件、比例20%，允许缺货1件。零、负库存也用同一公式。配置比例须为大于0的整数。</p><p class="">自动派单、在途分别配置、保存和匹配，互不覆盖。仅新进入对应规则的订单使用最新品类配置，已进入规则的订单保留原匹配品类及比例。原型品类树为演示数据，上线使用系统实际品类ID和商品所属层级路径。</p></section><section class="prd-section"><h3>商家排序</h3><p class="">阶段顺序：在途优先，无可派在途商家时按现有流程进入自动派单。就近规则仅对当前自动派单规则配置的商家生效，不参与在途排序。</p><p class="prd-publish-current">各阶段先匹配本阶段独立品类比例，排除库存不足且未启用、未命中或超过缺货上限的活动商家。库存与缺货比例只筛选资格，不按缺货数量排序；非活动匹配不套用此库存规则。</p><p class="prd-publish-current">合格商家选择：在途按同客户、同三级品类在租商家去重，排除库存不符商家后，按关联在租订单创单时间从近到远派。自动首派按配置优先级和剩余首派流量确定原应派顺位；命中就近条件时，从该顺位向后优先同城、再同省，均无则按原顺序。拒单转派从优先级1重查，排除本单已拒商家后仍优先同城、再同省，均无则原顺序；转派不扣首派流量。</p></section><section class="prd-section"><h3 class="">允许缺货比例填写校验</h3><p class="">自动派单与在途规则分别校验。配置单位为%，必须为大于0的整数；不支持0、负数或小数。取消勾选表示库存不足时不派单，不用填写0；品类须选择一级、二级或三级任意一层，同一品类不可重复，父子级允许同时存在。</p><div class="prd-table-wrap"><table class="prd-table "><tr><th>填写情况</th><th>保存及提示</th></tr><tr><td>空值、0、负数、小数、非数字、科学计数法或超出安全整数范围</td><td>阻止保存，在本项下提示“请输入大于0的整数，不支持0、负数或小数。”</td></tr><tr><td>大于0的整数</td><td>允许继续保存；提醒仅对新进入该规则的订单生效</td></tr><tr><td>未勾选允许库存不足时派单</td><td>保留已保存品类配置；库存不足时不派单</td></tr></table></div></section><section class="prd-section"><h3>实际派单统一锁库</h3><p>自动、在途、人工实际派给活动商家，均按现有活动自动派单逻辑锁定下单数量。每次转派重新识别活动关系并校验当前库存。拒单或租用前转出释放对应锁定，再由下一商家锁库；已扣流量不返还。接单保留锁定，重复确认不重复锁库。零、负库存人工派单也锁库，允许出现负的实际可用余额。</p><p>当前库存列表的可用展示沿用库存原型（最低显示0）；模拟器显示实际余额，便于验算超额锁定。列表基础“可派单”状态不等于某一订单的最终派单资格。</p></section><section class="prd-section"><h3>保存与生效范围</h3><p class="prd-publish-current">自动派单与在途规则的两个品类缺货配置首次上线默认不勾选，品类列表初始为空；启用并保存配置后才生效。已有保存配置保留原状态与品类数据。勾选后展示品类列表；新增、编辑、删除先进入本组草稿，再统一保存。取消修改恢复本组已保存的启用状态和品类比例，不影响另一组。配置标题旁“？”支持悬停及键盘聚焦，简要说明适用商家、允许缺货数量公式及阈值判断。保存前提醒“仅对新进入该规则的订单有效，已进入该规则的订单保留原匹配品类和比例”。</p></section>`;
-prd.activity=addedStockPrd+`<section class="prd-section"><h3>与图2原型的关系</h3><p>中间复用现有“活动商品库存列表”原型，保留商品筛选、商家展开、报名活动和库存记录。本次新增派单规则列在此侧栏，不改写报名数量或现有库存来源公式。</p></section>`;
-prd.switch=`<section class="prd-section"><h3>总配置分组</h3><p>自动派单、在途规则各自独立卡片和总开关。自动派单卡片包含“库存不足时派单”配置，以及快租、闪租各自的启停时间段。在途卡片包含独立库存缺口配置、适用店铺和接单时限。</p></section><section class="prd-section"><h3>快租、闪租时段独立</h3><p>自动启停为原有功能，本次仅集中配置及调整交互。桌面端左侧展示快租、右侧展示闪租；窄屏时上下排列。两个平台分别保留历史开关与时段，各自独立编辑、保存和取消。快租时段只影响快租，闪租时段只影响闪租。无历史配置不预填示例。</p><p>无历史时段勾选直接编辑，取消后自动取消勾选；有历史时段取消编辑则恢复原配置。每个平台最多10段；至少一条完整时段才能保存。小时/分钟下拉、跨天显示“次日”。</p><p>时段结束补派本平台未经人工处理且符合条件的积压订单；总开关关闭期间生成的订单不补派，重新开启仅处理新单。列表时段提示随当前快租/闪租页签切换。</p></section>`+addedStockPrd+`<section class="prd-section"><h3>在途店铺及接单时效</h3><p>在途适用品类默认保留手机，可按一二三级重新配置。适用店铺默认选中惠印文印、商家精选，可选随心租。接单时限默认60分钟，每次成功派出独立计时。所有配置独立编辑、取消和保存；总开关启停及保存保留生效范围提醒。</p></section>`;
+const addedStockPrd=`<section class="prd-section"><h3>活动商品派单库存校验${prdModuleLinks(['autoStock','transitStock'])} <span class="new-tag">本次新增 · 设计中</span></h3><p class="">开始筛选候选商家时，按活动报名关系、库存和本阶段缺货配置排除不可派商家。后续从筛选后的商家中按派单规则选择，不在派出或转派时重复校验库存；非活动匹配沿用原逻辑。</p></section><section class="prd-section"><h3>系统派单判断${prdModuleLinks(['autoStock','transitStock'])}</h3><div class="prd-table-wrap"><table class="prd-table"><tr><th>条件</th><th>自动派单 / 在途</th><th>转单池手动</th></tr><tr><td>可用 ≥ 下单数量</td><td>正常参与派单</td><td>允许</td></tr><tr class=""><td>库存不足，未启用或未命中任何品类配置</td><td>跳过商家</td><td>允许</td></tr><tr class=""><td>已启用且命中品类，缺货数量 ≤ 向下取整（下单数量×命中比例）（含等于）</td><td>允许参与派单</td><td>允许</td></tr><tr class=""><td>已启用且命中品类，缺货数量 ＞ 向下取整（下单数量×命中比例）</td><td>跳过商家</td><td>允许</td></tr><tr class=""><td>可用为0或负数，已启用且命中品类配置</td><td>可用库存为0或负数时，同样按缺货数量判断；不超过允许缺货数量时可派，否则跳过。</td><td>允许，实际派单仍锁库</td></tr></table></div></section><section class="prd-section"><h3 class="">活动商家缺货派单品类配置${prdModuleLinks(['autoStock','transitStock'])}</h3><p class="">仅当当前商品为活动商品、目标商家已报名该商品对应活动时，本配置才参与缺货派单判断；非活动匹配商家沿用原派单逻辑。</p><p class=""><strong>按商品所属品类路径匹配：三级配置优先，未配三级取二级，未配二级取一级。父级配置适用于全部下级品类，已单独配置的下级优先。</strong></p><p class="">未命中任何品类配置且库存不足时，跳过该商家；库存充足正常参与派单。<strong>新增行的20%仅为输入初始值</strong>，必须选定品类并保存后生效。</p><div class="prd-table-wrap"><table class="prd-table "><tr><th>配置</th><th>生效范围</th></tr><tr><td>一级“手机”：25%</td><td>未命中更深配置的下级品类使用25%</td></tr><tr><td>手机 / 二级品类A：15%</td><td>该二级下未单独配置的三级使用15%</td></tr><tr><td>手机 / 二级品类A / 智能手机：10%</td><td>该三级使用10%；兄弟三级仍用二级15%</td></tr><tr><td>删除三级配置</td><td>恢复使用二级；二级也未配置则继续找一级</td></tr><tr><td>各级均未配置</td><td class="">无命中比例；库存不足不派</td></tr></table></div><p class="">操作：添加品类配置 → 可停留在任意一级 → 填写正整数比例 → 添加到列表 / 完成编辑 → 保存本组配置。父子级可同时存在，同一品类重复时提示<strong>“该品类已配置，请编辑现有配置”</strong>。编辑区取消只取消本条草稿；“取消修改”恢复本组已保存配置。保存时仍需校验重复品类和比例。</p><p class=""><strong>缺货数量＝下单数量－可用库存；允许缺货数量＝向下取整（下单数量×命中品类比例）。缺货数量不超过允许缺货数量时可派；计算结果有小数时向下取整，</strong>例如下单7件、比例20%，允许缺货1件。零、负库存也用同一公式。配置比例须为大于0的整数。</p><p class=""><strong>自动派单、在途分别配置、保存和匹配，互不覆盖。仅新进入对应规则的订单使用最新品类配置，已进入规则的订单保留原匹配品类及比例。</strong></p></section><section class="prd-section"><h3>商家排序${prdModuleLinks(['autoRules','nearby','transitRules'])}</h3><p class="">阶段顺序：在途优先，无可派在途商家时按现有流程进入自动派单。就近规则仅对当前自动派单规则配置的商家生效，不参与在途排序。</p><p class="">开始时用当前阶段的缺货配置排除不可派商家，之后从筛选后的商家中按在途或自动派单规则选择，不重复校验库存，也不比较谁缺货更少。这套库存判断只针对活动商品的报名商家，其他商家沿用原逻辑。</p><p class="">合格商家选择：在途按同客户、同三级品类在租商家去重，排除库存不符商家后，按关联在租订单创单时间从近到远派。自动首派按配置优先级和剩余首派流量确定原应派顺位；命中就近条件时，从该顺位向后优先同城、再同省，均无则按原顺序。按就近规则实际首派的商家，同样扣除对应首派流量额度。拒单转派从优先级1重查，排除本单已拒商家后仍优先同城、再同省，均无则原顺序；转派不扣首派流量。</p></section><section class="prd-section"><h3 class="">允许缺货比例填写校验${prdModuleLinks(['autoStock','transitStock'])}</h3><p class="">自动派单与在途规则分别校验。配置单位为%，必须为大于0的整数；不支持0、负数或小数。取消勾选表示库存不足时不派单，不用填写0；品类须选择一级、二级或三级任意一层，同一品类不可重复，父子级允许同时存在。</p><div class="prd-table-wrap"><table class="prd-table "><tr><th>填写情况</th><th>保存及提示</th></tr><tr><td>空值、0、负数、小数、非数字、科学计数法或超出安全整数范围</td><td>阻止保存，在本项下提示“请输入大于0的整数，不支持0、负数或小数。”</td></tr><tr><td>大于0的整数</td><td>允许继续保存；提醒仅对新进入该规则的订单生效</td></tr><tr><td>未勾选允许库存不足时派单</td><td>保留已保存品类配置；库存不足时不派单</td></tr></table></div></section><section class="prd-section"><h3>实际派单统一锁库${prdModuleLinks(['autoRules','transitRules','activityStock'])}</h3><p class="">按照原来的派单活动商家库存锁定逻辑执行。</p></section><section class="prd-section"><h3>保存与生效范围${prdModuleLinks(['autoStock','transitStock'])}</h3><p class="">自动派单与在途规则的两个品类缺货配置首次上线默认不勾选，品类列表初始为空；启用并保存配置后才生效。已有保存配置保留原状态与品类数据。勾选后展示品类列表；新增、编辑、删除先进入本组草稿，再统一保存。取消修改恢复本组已保存的启用状态和品类比例，不影响另一组。配置标题旁“？”支持悬停及键盘聚焦，简要说明适用商家、允许缺货数量公式及阈值判断。保存前提醒<strong>“仅对新进入该规则的订单有效，已进入该规则的订单保留原匹配品类和比例”</strong>。</p></section>`;
+prd.activity=addedStockPrd+`<section class="prd-section"><h3>与图2原型的关系${prdModuleLinks(['activityStock'],'')}</h3><p>中间复用现有“活动商品库存列表”原型，保留商品筛选、商家展开、报名活动和库存记录。本次新增派单规则列在此侧栏，不改写报名数量或现有库存来源公式。</p></section>`;
+prd.switch=`<section class="prd-section"><h3>总配置分组</h3><p>自动派单、在途规则各自独立卡片和总开关。自动派单卡片包含“库存不足时派单”配置，以及快租、闪租各自的启停时间段。在途卡片包含独立库存缺口配置、适用店铺和接单时限。</p></section><section class="prd-section"><h3>快租、闪租时段独立</h3><p class="">按照原来逻辑执行。</p><p class="">上线时同步保留线上已配置数据。</p></section>`+addedStockPrd+`<section class="prd-section"><h3>在途店铺及接单时效</h3><p>在途适用品类默认保留手机，可按一二三级重新配置。<strong>适用店铺默认选中惠印文印、商家精选</strong>，可选随心租。<strong>接单时限默认60分钟</strong>，每次成功派出独立计时。所有配置独立编辑、取消和保存；总开关启停及保存保留生效范围提醒。</p></section>`;
 prd.editor+=`<section class="prd-section"><h3>本次新增库存资格</h3><p class="">活动库存校验先于候选派单选择。库存充足正常派；不足时按总配置中自动派单的“活动商家缺货派单品类配置”匹配三级、二级、一级；未命中时跳过该商家。零、负库存也按缺货差额÷下单数量计算缺口占比，非活动匹配不套用活动库存规则。该配置不放在单条商品规则中重复维护。</p><p>闭区间明确为“最低值 ≤ 订单值 ≤ 最高值”，包含两端，最低值须小于最高值。同一维度共享端点也视为重叠。</p></section>`;
 prd.auto=prd.auto.replace('定时启停已启用且当前时间命中已保存时段','本平台定时启停已启用且当前时间命中本平台已保存时段');
 // Keep the hidden embedded document out of the live DOM until requested.
@@ -5240,7 +5267,7 @@ const oldTotalPrd=document.createElement('div');oldTotalPrd.innerHTML=prd.switch
 const schedulePrd=[...oldTotalPrd.children].find(x=>x.querySelector('h3')?.textContent==='快租、闪租时段独立')?.outerHTML||'';
 const sharedStockPrd=addedStockPrd;
 prd.switch='<section class="prd-section"><h3>页面入口及配置范围</h3><p>派单规则 → 派单规则配置 → 总配置。菜单“派单规则 → 派单规则配置”下，通过页面Tab切换总配置、雕马快租自动派单及雕马闪租自动派单。本页仅维护自动派单规则总开关、自动派单库存缺口配置，以及快租、闪租各自的启停时间段。在途相关配置独立维护于“系统规则配置 → 在途规则配置”。</p></section>'+schedulePrd+sharedStockPrd;
-prd.transit='<section class="prd-section"><h3>页面入口</h3><p>派单规则 → 系统规则配置 → 在途规则配置。菜单仅展示到“系统规则配置”，页面内展示“在途规则配置”Tab。在途总开关与自动派单总开关独立配置。</p></section><section class="prd-section"><h3>适用范围与接单时限</h3><p>在途规则仅适用于一级品类为手机的商品。适用店铺默认选中惠印文印、商家精选，可选随心租。适用店铺和接单时限分别编辑、保存及取消，取消恢复当前已保存配置。</p><p>接单时限默认60分钟，每次在途派单成功后独立计时；超过设置的时限商家仍未接单，系统自动拒单。</p></section>'+sharedStockPrd;
+prd.transit='<section class="prd-section"><h3>页面入口</h3><p>派单规则 → 系统规则配置 → 在途规则配置。菜单仅展示到“系统规则配置”，页面内展示“在途规则配置”Tab。在途总开关与自动派单总开关独立配置。</p></section><section class="prd-section"><h3>适用范围与接单时限</h3><p>在途规则仅适用于一级品类为手机的商品。<strong>适用店铺默认选中惠印文印、商家精选</strong>，可选随心租。适用店铺和接单时限分别编辑、保存及取消，取消恢复当前已保存配置。</p><p><strong>接单时限默认60分钟</strong>，每次在途派单成功后独立计时；超过设置的时限商家仍未接单，系统自动拒单。</p></section>'+sharedStockPrd;
 prd.auto=prd.auto.replace(/<h3>页面入口<\/h3>[\s\S]*?<\/p>/,'<h3>页面入口</h3><p>派单规则 → 派单规则配置 → 雕马快租自动派单 / 雕马闪租自动派单。菜单仅两级：一级派单规则，二级系统规则配置与派单规则配置。派单规则配置页通过“总配置、雕马快租自动派单、雕马闪租自动派单”三个Tab切换；系统规则配置页通过“在途规则配置”Tab查看。一级菜单有图标，二级菜单不展示图标。</p>');
 // The existing single-rule actions are not part of this requirement's PRD.
 prd.auto=prd.auto.replace(/<section class="prd-section"><h3>单条规则<\/h3>[\s\S]*?<\/section>/,'');
@@ -5318,7 +5345,7 @@ globalDescriptions.system.on='开启后，订单同时命中在途品类和适�
 $('#globalDescription-system').textContent='开启后，订单同时命中在途品类和适用店铺时，按设定的接单时限执行在途规则。';
 $('#transitView .page-title-row p').textContent='管理在途品类、活动商家库存派单条件、适用店铺及接单时限。';copy.transit.desc='管理在途品类、活动商家库存派单条件、适用店铺和接单时限。';
 prd.transit=prd.transit.replace('在途规则仅适用于一级品类为手机的商品。','商品命中已保存的在途品类范围，且下单店铺在适用范围内时，才可进入在途规则。').replace('<h3>适用范围与接单时限</h3><p>','<h3>适用范围与接单时限</h3><p class="">');
-prd.transit='<section class="prd-section"><h3 class="">新增：在途品类配置</h3><p class="">配置支持在途派单的商品品类，支持一、二、三级多选。选择父级即包含全部下级，多条配置取并集；重复品类不重复添加，选择父级时合并其已选下级。初次保留现有手机一级品类；已有保存配置按原值读取，空列表不恢复为手机。</p><p class="">在“在途品类”模块内点击“编辑”，直接展开级联选择及标签草稿，支持添加、移除、清空；“保存配置”提交，取消编辑恢复已保存配置。查看状态点击标签×也进入页内编辑，保存后才生效。允许保存空列表：未配置或未命中的商品跳过在途，继续后续规则。</p><p class="prd-publish-current">在途总开关开启、商品命中在途品类、下单店铺已配置，三项同时满足才进入在途。该品类范围适用于活动及非活动商品；活动商家缺货配置仅决定库存不足时能否派单，两者独立。品类范围修改仅影响新进入规则的订单，当前订单保留原范围快照；同客户、同三级品类在租商家去重后，排除库存不符合条件的商家，再按关联在租订单创单时间从近到远派单；不按缺货数量排序。</p></section>'+prd.transit;
+prd.transit='<section class="prd-section"><h3 class="">新增：在途品类配置</h3><p class="">配置支持在途派单的商品品类，支持一、二、三级多选。选择父级即包含全部下级，多条配置取并集；重复品类不重复添加，选择父级时合并其已选下级。<strong>初次保留现有手机一级品类；</strong>已有保存配置按原值读取，空列表不恢复为手机。</p><p class="">在“在途品类”模块内点击“编辑”，直接展开级联选择及标签草稿，支持添加、移除、清空；“保存配置”提交，取消编辑恢复已保存配置。查看状态点击标签×也进入页内编辑，保存后才生效。允许保存空列表：未配置或未命中的商品跳过在途，继续后续规则。</p><p class="">在途总开关开启、商品命中在途品类、下单店铺已配置，三项同时满足才进入在途。该品类范围适用于活动及非活动商品；活动商家缺货配置仅决定库存不足时能否派单，两者独立。品类范围修改仅影响新进入规则的订单，当前订单保留原范围快照；<strong>同客户、同三级品类在租商家去重后，排除库存不符合条件的商家，再按关联在租订单创单时间从近到远派单；不按缺货数量排序。</strong></p></section>'+prd.transit;
 prd.transitCategoryEditor='<section class="prd-section"><h3 class="">页内编辑在途品类</h3><p class="">在当前模块选择一、二、三级品类，连续添加多个完整路径标签。父级包含下级，父子重复合并；移除或清空先改草稿，保存后生效。取消编辑恢复已保存范围。无修改时保存不可点，不弹出配置窗口。</p><p class="">初始保留手机，允许清空保存；空列表或未命中时跳过在途，继续后续规则。只影响新进入规则的订单，活动商家缺货比例独立保存。</p></section>';
 
 
@@ -5351,7 +5378,7 @@ $('#cancelNearbyCategory').onclick=()=>{closeNearbyCategoryEditor();renderNearby
 $('#commitNearbyCategory').onclick=()=>{const editor=nearbyCategoryEditor,categoryId=editor.path.at(-1);function error(text){$('#nearbyPolicyRowError').hidden=false;$('#nearbyPolicyRowError').textContent=text;}if(!categoryId){error('请选择需要配置的品类。');return;}if(nearbyPolicyDraft.categories.some((r,i)=>i!==editor.index&&r.categoryId===categoryId)){error('该品类已配置，请编辑现有配置。');return;}const result=readNearbyConditions(true);if(!result)return;const conditions=Object.fromEntries(nearbyKeys.map(key=>[key,(result.dimensions[key]?.rows||[]).map(r=>({op:r.op,a:Number(r.value),...(r.op==='range'?{b:Number(r.upper)}:{})}))]));const row={categoryId,conditions};if(editor.index<0)nearbyPolicyDraft.categories.push(row);else nearbyPolicyDraft.categories[editor.index]=row;closeNearbyCategoryEditor();renderNearbyPolicy();};
 renderNearbyPolicy();
 
-const centralNearbyPrd=`<section class="prd-section"><h3 class="">总配置 · 就近派单品类配置</h3><p class="">入口：派单规则 → 派单规则配置 → 总配置。本次新增按品类就近派单，运营在总配置统一维护品类及订单条件，无需按单条商品重复配置。快租、闪租商品自动派单进入规则时读取同一份已保存总配置；不对在途候选使用就近规则。</p><p class="">支持直接选择一级、二级或三级品类。同一品类不可重复，父子级可同时配置。三级优先，未配三级取二级，未配二级取一级。未命中任何品类时按原自动派单顺序派单，不默认启用就近。下级配置一旦命中，只判断该条条件，不与父级条件叠加，也不因条件不满足回退父级。</p></section><section class="prd-section"><h3 class="">各品类独立的订单条件</h3><p class="">每个品类独立配置订单金额、商品数量、租期。每维最多10条（含空行）；同维度任一条件满足即可，各已配置维度须同时满足。留空的维度不限，三个维度均未配置时，只要商品命中品类即启用就近；配置了条件时，各已配置维度须同时满足。</p><p class="">比较方式支持≥、≤、＝、闭区间（含两端）。数值必须大于0；金额最多两位小数，数量及租期须正整数；不支持科学计数法或超出安全精度。闭区间最低值须小于最高值，同一维度条件不可重复、包含、交叉或共用边界；跨维度互不比较。</p><div id="nearbyValidationGuide"></div></section><section class="prd-section"><h3 class="">命中后的商家选择</h3><p class="">商品品类命中且订单条件满足时，才触发就近。候选范围仍仅为当前商品自动派单规则配置的商家，比较用户收货地址与商家默认发货地址的省市，不从其他商品规则增加商家。</p><p class="prd-publish-current">保留活动库存、品类缺货比例、限流、商家状态和本单拒单排除校验。库存与缺货比例只筛选派单资格，不按缺货数量排序；合格候选内先同城、再同省，均无可派商家时走原顺序。首派仍受优先级及剩余流量限制，从原应首派顺位向后查找；转派从优先级1重查，也按同城→同省→原顺序选择，转派不扣首派流量。</p></section><section class="prd-section"><h3 class="">保存、取消与生效</h3><p class="">添加／编辑品类 → 配置条件 → 完成编辑加入本组草稿 → 保存配置。取消本条编辑不影响列表草稿；取消修改恢复整组已保存配置，删除未保存时同样可恢复。关闭启用项保留历史品类条件。首次不预置品类，需添加并保存后生效。</p><p class="">保存前提醒：仅对新进入自动派单规则的订单生效，已进入规则的订单保留原命中品类、条件及判断结果。商品规则、就近品类与缺货品类配置分别保存。</p></section>`;
+const centralNearbyPrd=`<section class="prd-section"><h3 class="">总配置 · 就近派单品类配置</h3><p class="">入口：派单规则 → 派单规则配置 → 总配置。本次新增按品类就近派单，运营在总配置统一维护品类及订单条件，无需按单条商品重复配置。快租、闪租商品自动派单进入规则时读取同一份已保存总配置；不对在途候选使用就近规则。</p><p class="">支持直接选择一级、二级或三级品类。同一品类不可重复，父子级可同时配置。三级优先，未配三级取二级，未配二级取一级。未命中任何品类时按原自动派单顺序派单，不默认启用就近。下级配置一旦命中，只判断该条条件，不与父级条件叠加，也不因条件不满足回退父级。</p></section><section class="prd-section"><h3 class="">各品类独立的订单条件</h3><p class="">每个品类独立配置订单金额、商品数量、租期。每维最多10条（含空行）；同维度任一条件满足即可，各已配置维度须同时满足。留空的维度不限，三个维度均未配置时，只要商品命中品类即启用就近；配置了条件时，各已配置维度须同时满足。</p><p class="">比较方式支持≥、≤、＝、闭区间（含两端）。数值必须大于0；金额最多两位小数，数量及租期须正整数；不支持科学计数法或超出安全精度。闭区间最低值须小于最高值，同一维度条件不可重复、包含、交叉或共用边界；跨维度互不比较。</p><div id="nearbyValidationGuide"></div></section><section class="prd-section"><h3 class="">命中后的商家选择</h3><p class="">商品品类命中且订单条件满足时，才触发就近。候选范围仍仅为当前商品自动派单规则配置的商家，比较用户收货地址与商家默认发货地址的省市，不从其他商品规则增加商家。</p><p class="">保留活动库存、品类缺货比例、限流、商家状态和本单拒单排除校验。库存与缺货比例只在开始时筛选派单资格，后续派单与转派不重复校验库存，不按缺货数量排序；合格候选内先同城、再同省，均无可派商家时走原顺序。首派仍受优先级及剩余流量限制，从原应首派顺位向后查找；按就近规则实际首派的商家，同样扣除对应首派流量额度。转派从优先级1重查，也按同城→同省→原顺序选择，转派不扣首派流量。</p></section><section class="prd-section"><h3 class="">保存、取消与生效</h3><p class="">添加／编辑品类 → 配置条件 → 完成编辑加入本组草稿 → 保存配置。取消本条编辑不影响列表草稿；取消修改恢复整组已保存配置，删除未保存时同样可恢复。关闭启用项保留历史品类条件。首次不预置品类，需添加并保存后生效。</p><p class="">保存前提醒：仅对新进入自动派单规则的订单生效，已进入规则的订单保留原命中品类、条件及判断结果。商品规则、就近品类与缺货品类配置分别保存。</p></section>`;
 prd.switch=prd.switch.replace('<h3>页面入口及配置范围</h3><p>','<h3>页面入口及配置范围</h3><p class="">').replace('本页仅维护自动派单规则总开关、自动派单库存缺口配置','本页维护按品类就近条件、自动派单规则总开关、自动派单库存缺口配置')+centralNearbyPrd;
 const stockOnlyEditorPrd=prd.editor.slice(prd.editor.indexOf('<section class="prd-section"><h3>本次新增库存资格'));
 prd.editor='<section class="prd-section"><h3 class="">新增按品类就近派单</h3><p class="">本页只维护商品规则基础信息、接单转单及接单商家。就近派单统一前往“总配置 → 就近派单品类配置”维护；商品命中对应品类及订单条件后，自动使用该配置。</p><button type="button" class="prd-effect-button" id="goCentralNearby">查看总配置就近设置</button></section>'+stockOnlyEditorPrd;
@@ -5365,9 +5392,9 @@ const nearbyContextSwitchView=switchView;switchView=function(view){nearbyContext
 copy.switch.desc='统一维护就近品类条件、缺货品类比例及快租、闪租启停时间段。';
 $('#switchView .page-title-row p').textContent='统一维护就近派单、活动库存及各平台启停配置。';
 
-prd.switch+='<section class="prd-section"><h3 class="">就近规则悬停说明</h3><p class="prd-publish-current">“启用按品类就近派单”旁增加“？”；鼠标悬停或键盘聚焦时，展示品类及条件命中后，在当前商品规则的合格可派商家中先同城，再同省。均无可派商家、未命中或条件不满足时沿用原顺序，仅适用快租、闪租自动派单。离开悬停并移出焦点后收起，不改变勾选或保存配置。</p></section>';
+prd.switch+='<section class="prd-section"><h3 class="">就近规则悬停说明</h3><p class="">“启用按品类就近派单”旁增加“？”；鼠标悬停或键盘聚焦时，展示品类及条件命中后，在当前商品规则的合格可派商家中先同城，再同省。均无可派商家、未命中或条件不满足时沿用原顺序，仅适用快租、闪租自动派单。离开悬停并移出焦点后收起，不改变勾选或保存配置。</p></section>';
 
-prd.switch+='<section class="prd-section"><h3 class="">同城、同省优先顺序</h3><p class="prd-publish-current">商品命中就近品类并满足该品类的订单条件后，在当前商品规则的合格可派候选内依次选择：同城 → 同省（不同城） → 原规则顺序。自动首派及每次拒单／超时转派均使用该顺序；保留在途阶段优先、库存资格校验、商家启停、限流、流量及本单拒单排除规则。</p><p class="">省市以用户收货地址和商家默认发货地址的标准省／市标识比较。省信息缺失或无法识别时不判同省；同层候选仍按原优先级选择。首派保留从原应首派顺位向后选择的规则，转派从优先级1重新选择。</p></section>';
+prd.switch+='<section class="prd-section"><h3 class="">同城、同省优先顺序</h3><p class="">商品命中就近品类并满足该品类的订单条件后，在当前商品规则的合格可派候选内依次选择：同城 → 同省（不同城） → 原规则顺序。自动首派及每次拒单／超时转派均使用该顺序；保留在途阶段优先、库存资格校验、商家启停、限流、流量及本单拒单排除规则。</p><p class="">省市以用户收货地址和商家默认发货地址的标准省／市标识比较。省信息缺失或无法识别时不判同省；同层候选仍按原优先级选择。首派保留从原应首派顺位向后选择的规则，转派从优先级1重新选择。</p></section>';
 
 
 prd.switch+='<section class="prd-section"><h3 class="">品类条件可选与编辑顺序</h3><p class="">品类条件编辑区位于列表下方、整组“取消修改／保存配置”上方。订单金额、数量、租期均可不配置；三项全部留空时，该品类直接启用就近（同城→同省→原顺序）。填写了某维度时须满足该维度，同维任一条、跨维同时满足；部分填写、非法值或范围重叠仍阻止完成编辑。</p><p class="">选择子级配置后只判断该条：子级条件全部为空即直接命中，不受父级条件限制；若子级配了条件但不满足，不回退父级。空白占位行不视为有效条件。</p></section>';
@@ -5375,7 +5402,7 @@ $('#nearbySettings .config-help').textContent='条件可选，不填写时仅按
 
 const optionalNearbyPrd=setPrd;setPrd=function(key,title){optionalNearbyPrd(key,title);if(key==='switch')$$('#nearbyValidationGuide tr').filter(row=>row.textContent.includes('三个维度均不配置条件')).forEach(row=>{const reviewClass='';if(reviewClass)row.classList.add(reviewClass)});};
 
-prd.switch+='<section class="prd-section"><h3 class="prd-publish-current">就近优先示例</h3><p class="prd-publish-current">用户收货广东，下单2件，允许缺货比例60%（上限向下取整为1件）。A广东商家库存1件、B浙江商家库存2件，两家均合格；优先派同省A。若A缺货超过上限，先排除A，再选择其他合格商家。</p></section>';
+prd.switch+='<section class="prd-section"><h3 class="">就近首派与顺位保留示例</h3><p class="">用户收货广东省／广州市，下单2件，允许缺货比例60%，允许缺货数量向下取整为1件。以下商家按配置优先级排列；本例原派单逻辑已确定本单原应首派商家为优先级2。</p><div class="prd-table-wrap"><table class="prd-table "><thead><tr><th>优先级</th><th>商家发货省市</th><th>可用库存</th><th>剩余首派流量</th><th>本单首派判断</th></tr></thead><tbody><tr><td>1</td><td>广东省／广州市</td><td>1件</td><td>2</td><td>缺1件，在允许范围内；位于原应首派顺位2之前，本次首派不回头选择</td></tr><tr><td>2</td><td>湖南省／长沙市</td><td>2件</td><td>2</td><td>原应首派商家，因就近被跳过，首派额度及原顺位保留</td></tr><tr><td>3</td><td>广东省／广州市</td><td>0件</td><td>2</td><td>缺2件超过允许的1件，开始时排除</td></tr><tr><td>4</td><td>广东省／广州市</td><td>2件</td><td>0</td><td>剩余首派流量为0，不参与首派；转派资格待确认</td></tr><tr><td>5</td><td>广东省／广州市</td><td>2件</td><td>2</td><td>从原应首派顺位2向后查找到的首个合格同城商家，实际首派</td></tr><tr><td>6</td><td>广东省／深圳市</td><td>2件</td><td>2</td><td>同省不同城，优先级低于合格同城商家</td></tr></tbody></table></div><p class=""><strong>本单首派给5：从原应首派顺位2向后找，排除库存不符的3及首派流量为0的4，不回头选择1。只扣5的首派流量，5由2变为1；2仍为2，保留原应首派顺位。</strong></p><p class="">若下一单用户收货四川省／成都市，同样下单2件、允许缺货60%，并且没有其他业务变化，则没有同城或同省商家，按保留的原顺位首派给2；上次就近首派不会把2的机会消耗掉，转派到2也不扣其首派流量。</p><p class="pending ">转派顺序待确认：优先级4流量为0，是只排除首派，还是本单转派也排除？原规则为转派不要求首派剩余额度；本次给出的5→1→6→2顺序需要本单转派也排除4。确认后再同步具体顺序。</p></section>';
 
 // Consistent page sections. Move existing controls so their saved values and handlers survive.
 const transitStoreModule=$('#transitStoreForm');
@@ -5392,7 +5419,7 @@ autoScheduleModule.append($('#platformScheduleModules'));$$('#platformScheduleMo
 $('#globalNearbyPolicy').dataset.settingsModule='nearby';$('#globalNearbyPolicy').classList.add('settings-module');$('#autoStockPolicy').dataset.settingsModule='stock';$('#autoStockPolicy>fieldset').classList.add('settings-module');
 $('#autoGlobalSettings').append(autoScheduleModule,$('#globalNearbyPolicy'),$('#autoStockPolicy'));
 prd.transit='<section class="prd-section"><h3 class="">模块顺序与页内维护</h3><p class="">按“在途适用店铺 → 在途品类 → 接单时限 → 活动商家缺货派单品类配置”展示，统一卡片标题、边框、间距和编辑操作。各模块独立保存、取消；在途品类直接在卡片中编辑，不跳转弹窗。</p></section>'+prd.transit;
-prd.switch='<section class="prd-section"><h3 class="prd-publish-current">模块展示顺序</h3><p class="prd-publish-current">总开关开启或关闭时，均按“自动启停时间段 → 店铺自动派单等待配置 → 就近派单品类配置 → 活动商家缺货派单品类配置”展示；关闭只停止自动派单，不隐藏或清空配置，可继续编辑保存。统一模块卡片样式。启停区保留快租、闪租两份独立配置；顺序变化不影响各模块保存值及生效规则。</p></section>'+prd.switch;
+prd.switch='<section class="prd-section"><h3 class="">模块展示顺序</h3><p class="">总开关开启或关闭时，均按“自动启停时间段 → 店铺自动派单等待配置 → 就近派单品类配置 → 活动商家缺货派单品类配置”展示；关闭只停止自动派单，不隐藏或清空配置，可继续编辑保存。统一模块卡片样式。启停区保留快租、闪租两份独立配置；顺序变化不影响各模块保存值及生效规则。</p></section>'+prd.switch;
 
 // One shared waiting policy applies to both automatic-dispatch platforms.
 const waitPolicyEditors={shared:null};
@@ -5419,8 +5446,8 @@ function renderWaitPolicy(){
 renderWaitPolicy();
 
 waitModule.querySelector('.config-help').textContent='首次无可派在途商家、且商品已配置自动派单规则时，指定店铺从进入等待阶段起计时，结束后再自动派单。有合格在途商家立即派出；在途已派后候选耗尽不再等待。';
-const storeWaitPrd='<section class="prd-section"><h3 class="prd-publish-current">新增：店铺自动派单等待配置</h3><p class="prd-publish-current">入口：派单规则 → 派单规则配置 → 总配置。位于自动启停时间段之后、就近派单品类配置之前。快租、闪租共用一份适用店铺和等待时长，统一编辑、保存和取消。适用店铺支持商家精选、惠印文印、随心租多选；所选店铺使用同一等待时长，两平台执行相同的店铺等待配置。首次保留商家精选30分钟；未勾选任何店铺时，快租、闪租均不增加店铺等待。</p><p class="prd-publish-current">交互优化：查看态的等待时长沿用在途接单时限样式，标签与时长同行展示，标签后不加冒号，分钟数加粗；保留上方店铺标签和编辑入口。</p><p class="prd-publish-current">点击编辑后修改店铺与时长，时长单位为分钟，须为大于0的整数。不选店铺时不校验时长，保留原值；不允许通过填写0表示关闭。错误提示“请输入大于0的整数分钟。”。取消编辑恢复已保存的共用配置；保存确认取消则保留草稿，确认后提交。自动总开关关闭时模块仍展示，可编辑保存。</p></section><section class="prd-section"><h3 class="prd-publish-current">等待触发与计时规则</h3><p class="prd-publish-current">有合格在途商家时，立即按在途顺序派单，不等待。在途未开启、未命中在途范围，或首次查询的在途商家全部不符合资格时，继续判断自动派单：总开关开启、商品已配置并启用自动派单规则、下单店铺命中共用等待范围，才进入等待。总开关关闭不等待、不执行自动派单；未配置商品规则时沿原流程进入转单池，未选中的店铺直接进入后续自动派单。</p><p class="prd-publish-current">从首次确认无可派在途商家、进入等待阶段的时点开始计时，不从订单创建时间扣减。每单仅等待一次，记录开始时间、配置分钟数及结束时间；等待期间不自动派出，不扣库存或流量。等待结束后重新判断平台暂停时段，并按自动派单规则校验当前库存、流量和商家资格；命中暂停时段则等待时段结束，不能绕过暂停直接派单。</p><p class="prd-publish-current">在途已实际派给商家，后续拒单或超时且在途候选耗尽时，立即进入后续链路，不再等待。进入自动派单后的拒单转派也不重新等待。等待期间取消订单后不再派单；等待结束时自动总开关已关闭，则不执行自动派单。等待配置变更仅影响新进入等待阶段的订单，已等待订单保留原适用范围、时长和结束时间，不重计。</p></section><section class="prd-section"><h3 class="prd-publish-current">等待示例</h3><p class="prd-publish-current">共用配置选择商家精选、惠印文印，等待15分钟。快租或闪租的惠印文印订单首次确认无可派在途商家的时间为10:05，则等待至10:20，再按自动派单规则判断。随心租未选中，不增加等待；即使所选店铺有合格在途商家，也先立即在途派单。若在途已派过后候选耗尽，则直接进入自动派单。</p></section>';
-prd.switch+=storeWaitPrd;prd.auto+=storeWaitPrd;prd.transit+=storeWaitPrd;
+const storeWaitPrd='<section class="prd-section"><h3 class="">新增：店铺自动派单等待配置</h3><p class="">入口：派单规则 → 派单规则配置 → 总配置。位于自动启停时间段之后、就近派单品类配置之前。快租、闪租共用一份适用店铺和等待时长，统一编辑、保存和取消。适用店铺支持商家精选、惠印文印、随心租多选；所选店铺使用同一等待时长，两平台执行相同的店铺等待配置。<strong>首次保留商家精选30分钟。</strong>未勾选任何店铺时，快租、闪租均不增加店铺等待。</p><p class="">交互优化：查看态的等待时长沿用在途接单时限样式，标签与时长同行展示，标签后不加冒号，分钟数加粗；保留上方店铺标签和编辑入口。</p><p class="">点击编辑后修改店铺与时长，时长单位为分钟，须为大于0的整数。不选店铺时不校验时长，保留原值；不允许通过填写0表示关闭。错误提示<strong>“请输入大于0的整数分钟。”</strong>。取消编辑恢复已保存的共用配置；保存确认取消则保留草稿，确认后提交。自动总开关关闭时模块仍展示，可编辑保存。</p></section><section class="prd-section"><h3 class="">等待触发与计时规则</h3><p class=""><strong>场景一：在途派单不等待。</strong>有合格在途商家时立即派单；在途已派后候选耗尽，进入后续链路也不再等待。</p><p class=""><strong>场景二：没有在途，自动首派前等待。</strong>首次没有可派在途商家，且自动总开关开启、商品自动派单规则已启用、店铺命中等待范围时，等待配置时长后首派。店铺未命中则不增加等待；未配置商品规则按原流程进入转单池。</p><p class=""><strong>场景三：自动派单转派不等待。</strong>首派商家拒单后，直接按原转派规则选择下一家，与本等待配置无关。</p><p class=""><strong>计时方式：</strong>从进入等待阶段起算，每单仅等待一次，期间不扣库存和流量；结束后按原派单逻辑执行。</p><p class=""><strong>取消与变更：</strong>订单取消后不再派单，总开关关闭时不执行自动派单。新配置只影响新进入等待的订单，已等待订单保留原配置及结束时间，不重计。</p></section><section class="prd-section"><h3 class="">三个场景示例</h3><p class="">假设惠印文印命中等待配置，等待时长15分钟，商品自动派单规则已启用。</p><p class=""><strong>① 有合格在途商家：</strong>立即在途派单，不等15分钟。</p><p class=""><strong>② 首次没有可派在途商家：</strong>10:05进入等待，10:20再按自动派单规则首派。</p><p class=""><strong>③ 自动首派后商家拒单：</strong>直接按原转派规则处理，不再等15分钟。</p></section>';
+prd.switch+=storeWaitPrd;prd.auto+=storeWaitPrd;
 
 // Same-window bridge between the isolated stock preview and editable rule list.
 let activityProductIndex=[];
@@ -5455,11 +5482,11 @@ window.addEventListener('message',event=>{const frame=$('#activityFrame');if(!fr
 });
 const activitySaveConfig=saveConfig;saveConfig=function(){const result=activitySaveConfig();sendDispatchActivitySnapshot();return result;};
 const activityLinkSwitchView=switchView;switchView=function(view){activityLinkSwitchView(view);if(view==='activity')sendDispatchActivitySnapshot();};
-prd.activity='<section class="prd-section"><h3 class="">派单规则关联</h3><p class="">商家明细新增“是否关联派单规则”：按平台、商品ID及商家ID，判断该商品的自动派单规则是否配置当前商家。配置了显示“已关联”，否则显示“未关联”。是否启用规则、库存充足与否均不改变关联关系；关联不等于当前订单可派单。</p><p class="">已关联可点击，跳到对应雕马快租／雕马闪租自动派单页，清除原筛选后按当前商品ID精确查询全部商品规则；通常只关联一个平台，展示对应平台入口；实际存在跨平台关联时按真实关系展示。未关联不可点击，不创建规则。示例关联规则与商家可在商品规则编辑后保存，返回库存页查看关联状态更新。</p></section><section class="prd-section"><h3 class="">新增筛选</h3><p class="">最近更新时间、是否关联派单规则紧接“是否可派单”，与其他字段位于同一查询区，放在查询／重置前。最近更新时间使用双日历范围弹窗，支持选择日期及填写时间；只选日期时包含开始、结束全天。支持单边范围；开始晚于结束时阻止确认。确定仅回填筛选，点击“查询”生效；取消或Esc关闭不修改原值，清空移除时间条件。</p><p class="">是否关联派单规则：全部、已关联、未关联。与商品、活动、商家、可派单及日期条件同时满足；“查询”应用草稿，“重置”清空全部筛选。筛选后仅展示匹配商家明细，商品分组库存与商家数按筛选结果汇总，无匹配时展示空态。</p></section>'+prd.activity;
+prd.activity='<section class="prd-section"><h3 class="">派单规则关联</h3><p class="">商家明细新增“是否关联派单规则”：按平台、商品ID及商家ID，判断该商品的自动派单规则是否配置当前商家。配置了显示“已关联”，否则显示“未关联”。是否启用规则、库存充足与否均不改变关联关系；关联不等于当前订单可派单。</p><p class="">已关联可点击，跳到对应雕马快租／雕马闪租自动派单页，清除原筛选后按当前商品ID精确查询全部商品规则；通常只关联一个平台，展示对应平台入口；实际存在跨平台关联时按真实关系展示。未关联不可点击，不创建规则。</p></section><section class="prd-section"><h3 class="">新增筛选</h3><p class="">最近更新时间、是否关联派单规则紧接“是否可派单”，与其他字段位于同一查询区，放在查询／重置前。最近更新时间使用双日历范围弹窗，支持选择日期及填写时间；只选日期时包含开始、结束全天。支持单边范围；开始晚于结束时阻止确认。确定仅回填筛选，点击“查询”生效；取消或Esc关闭不修改原值，清空移除时间条件。</p><p class=""><strong>关联状态可选“已关联”“未关联”，留空表示全部，提示“请选择关联状态”</strong>。与商品、活动、商家、可派单及日期条件同时满足；“查询”应用草稿，“重置”清空全部筛选。筛选后仅展示匹配商家明细，商品分组库存与商家数按筛选结果汇总，无匹配时展示空态。</p></section>'+prd.activity;
 
 copy.crmInventory={stage:'CRM · 商品库存',desc:'按品类和商品查询库存汇总，不展示商家明细。',crumb:'商品库存',prd:'CRM商品库存 · 页面说明'};
-prd.crmInventory='<section class="prd-section"><h3 class="">页面入口</h3><p class="">左侧新增“CRM－商品库存”评审入口。CRM系统商品管理下，在商品列表后新增“商品库存”菜单，点击进入本页。页面复用活动商品库存的商品汇总数据和版式。</p></section><section class="prd-section"><h3 class="">商品库存列表</h3><p class="">按平台商品汇总，展示商品图片、商品名称、商品ID、商家可提供总库存及可提供商家数。库存合计与商家数沿用原活动库存口径，不重新定义计算规则。</p><p class="">不展示“商家明细”列，不提供展开箭头、展开／收起商家明细按钮或商家明细内容。CRM本页只查看商品汇总，不提供商家库存记录和报名活动入口；运营活动库存原页面保留原有商家明细功能。</p></section><section class="prd-section"><h3 class="">查询与品类选择</h3><p class="">仅保留品类、商品名称、商品ID三个查询字段。品类使用三级联动下拉，展开箭头查看下级，点击单选可选一级、二级或三级；父级选择包含全部下级商品。完整路径回显，未选择表示不限。</p><p class="">商品名称模糊匹配，商品ID精确匹配，三个条件同时满足。点击“查询”应用输入；点击“重置”清空所有条件并恢复完整列表；无匹配展示“没有找到匹配的商品库存”。品类弹层支持清空、点击外部和Esc关闭。</p></section>';
-prd.crmInventory=prd.crmInventory.replace('<section class="prd-section"><h3 class="">查询与品类选择', '<section class="prd-section"><h3 class="">商品跳转</h3><p class="">点击商品图片、名称或商品ID区域，进入CRM“商品管理 → 商品列表”。清空商品列表其他筛选条件，按当前商品ID精确查询，并自动展示对应商品；不使用商品名称模糊查询。无匹配时展示空结果，不返回全部商品。</p><p class="">点击“商品库存”返回，保留原库存查询条件。仅增加跳转，不改变库存数据和商家明细权限。</p></section><section class="prd-section"><h3 class="">查询与品类选择');
+prd.crmInventory='<section class="prd-section"><h3 class="">页面入口</h3><p class="">左侧新增“CRM－商品库存”评审入口。CRM系统商品管理下，在商品列表后新增“商品库存”菜单，点击进入本页。页面复用活动商品库存的商品汇总数据和版式。</p></section><section class="prd-section"><h3 class="">商品库存列表</h3><p class="">按平台商品汇总，展示商品图片、商品名称、商品ID、商家可提供总库存及可提供商家数。库存合计与商家数沿用原活动库存口径，不重新定义计算规则。</p><p class=""><strong>不展示“商家明细”列，不提供展开箭头、展开／收起商家明细按钮或商家明细内容</strong>。CRM本页只查看商品汇总，不提供商家库存记录和报名活动入口；运营活动库存原页面保留原有商家明细功能。</p></section><section class="prd-section"><h3 class="">查询与品类选择</h3><p class="">仅保留品类、商品名称、商品ID三个查询字段。品类使用三级联动下拉，展开箭头查看下级，点击单选可选一级、二级或三级；父级选择包含全部下级商品。完整路径回显，未选择表示不限。</p><p class="">商品名称模糊匹配，商品ID精确匹配，三个条件同时满足。点击“查询”应用输入；点击“重置”清空所有条件并恢复完整列表；无匹配展示“没有找到匹配的商品库存”。品类弹层支持清空、点击外部和Esc关闭。</p></section>';
+prd.crmInventory=prd.crmInventory.replace('<section class="prd-section"><h3 class="">查询与品类选择', '<section class="prd-section"><h3 class="">商品跳转</h3><p class=""><strong>点击商品图片、名称或商品ID区域，进入CRM“商品管理 → 商品列表”</strong>。清空商品列表其他筛选条件，按当前商品ID精确查询，并自动展示对应商品；不使用商品名称模糊查询。无匹配时展示空结果，不返回全部商品。</p><p class="">点击“商品库存”返回，保留原库存查询条件。仅增加跳转，不改变库存数据和商家明细权限。</p></section><section class="prd-section"><h3 class="">查询与品类选择');
 copy.crmProducts={stage:'CRM · 商品列表',desc:'按商品ID自动查询对应商品。',prd:'CRM商品列表 · 页面说明'};
 prd.crmProducts='<section class="prd-section"><h3 class="">库存商品定位</h3><p class="">从商品库存点击商品进入本页，默认打开“全部商品”，回填对应商品ID、清空其他筛选并立即查询，只展示该ID对应的商品。不改变商品列表原有业务规则。</p></section><section class="prd-section"><h3 class="">查询与返回</h3><p class="">支持继续修改条件查询或重置。无匹配时展示“没有找到匹配的商品”。点击左侧“商品库存”或“返回商品库存”返回，保留库存页原查询条件。</p></section>';
 let crmStockCurrentPage='inventory';
@@ -5484,9 +5511,14 @@ const beforeCrmSwitchView=switchView;switchView=function(view){$('#crmInventoryV
 const prdHighlights={
  "auto": [
   {
+   "title": "库存只在开始时筛选",
+   "body": "开始时按本阶段缺货配置排除库存不符合的商家；后续从筛选后的商家中按派单规则选择，不在派出或转派时重复校验库存。",
+   "reviewClass": ""
+  },
+  {
    "title": "新增：按品类就近派单",
-   "body": "在总配置统一维护品类及订单条件，商品规则自动读取，无需逐条商品配置。命中品类且满足订单条件后，仅在本商品规则的合格可派商家中先同城、再同省，均无则走原顺序；未命中也走原顺序。",
-   "reviewClass": "prd-publish-current"
+   "body": "在总配置统一维护品类及订单条件，商品规则自动读取，无需逐条商品配置。命中品类且满足订单条件后，仅在本商品规则的合格可派商家中先同城、再同省，均无则走原顺序；未命中也走原顺序。按就近规则实际首派的商家，同样扣除对应首派流量额度。拒单转派不扣首派流量。",
+   "reviewClass": ""
   },
   {
    "title": "新增：活动商品库存校验",
@@ -5495,7 +5527,7 @@ const prdHighlights={
   {
    "title": "新增：自动派单前按店铺等待",
    "body": "首次无可派在途商家、商品已配置自动派单规则，且店铺命中共用等待范围时，从进入等待阶段起计时，结束后再执行自动派单。未命中店铺或未配置商品规则不增加等待。",
-   "reviewClass": "prd-publish-current"
+   "reviewClass": ""
   },
   {
    "title": "新增：关闭与暂停状态提示",
@@ -5508,18 +5540,34 @@ const prdHighlights={
  ],
  "switch": [
   {
-   "title": "调整：快租、闪租启停集中配置",
-   "body": "原有启停功能移到本页，两平台分别保存，最多各10段，支持跨天。时段内暂停，结束补派本平台未经人工处理且符合条件的积压订单；总开关关闭期间订单不补派。"
+   "title": "等待规则分三个场景",
+   "body": "在途派单不等待；首次没有可派在途商家且命中等待配置时，自动首派前等待；自动派单转派与本配置无关，无需等待。",
+   "reviewClass": ""
+  },
+  {
+   "title": "库存只在开始时筛选",
+   "body": "开始时按本阶段缺货配置排除库存不符合的商家；后续从筛选后的商家中按派单规则选择，不在派出或转派时重复校验库存。",
+   "reviewClass": ""
+  },
+  {
+   "title": "示例：从原应首派顺位向后就近选择",
+   "body": "原应首派为2时，从2向后找同城商家5，不回头选1；只扣5的首派流量，2的额度及原顺位保留。下一单收货成都，无同城同省候选时仍首派2。",
+   "reviewClass": ""
+  },
+  {
+   "title": "自动启停时间段",
+   "body": "按照原来逻辑执行。上线时同步保留线上已配置数据。",
+   "reviewClass": ""
   },
   {
    "title": "新增：店铺自动派单等待配置",
    "body": "商家精选、惠印文印、随心租可多选，所选店铺使用同一等待时长；快租、闪租共用一份配置。默认商家精选30分钟，不选店铺则不增加等待。从首次确认无可派在途商家、进入等待阶段起算；在途已派后候选耗尽不再等待。",
-   "reviewClass": "prd-publish-current"
+   "reviewClass": ""
   },
   {
    "title": "新增：就近派单品类配置",
-   "body": "各品类可独立设置金额、数量、租期，也可全部不填。已配维度须同时满足，同维任一条即可。三级优先，命中子级后不回退父级；合格可派商家中先同城、再同省、再原顺序。",
-   "reviewClass": "prd-publish-current"
+   "body": "各品类可独立设置金额、数量、租期，也可全部不填。已配维度须同时满足，同维任一条即可。三级优先，命中子级后不回退父级；合格可派商家中先同城、再同省、再原顺序。按就近规则实际首派的商家，同样扣除对应首派流量额度。拒单转派不扣首派流量。",
+   "reviewClass": ""
   },
   {
    "title": "新增：活动商家缺货派单品类配置",
@@ -5533,10 +5581,15 @@ const prdHighlights={
   {
    "title": "保存与生效",
    "body": "自动总开关关闭后，下方启停、店铺等待、就近、缺货配置仍展示，可继续编辑保存；仅停止自动派单，重新开启沿用已保存配置。各模块独立保存、取消。品类配置修改仅影响新进入对应规则的订单，已进入的保留原快照；在途相关配置在“系统规则配置”独立维护。",
-   "reviewClass": "prd-publish-current"
+   "reviewClass": ""
   }
  ],
  "transit": [
+  {
+   "title": "库存只在开始时筛选",
+   "body": "开始时按本阶段缺货配置排除库存不符合的商家；后续从筛选后的商家中按派单规则选择，不在派出或转派时重复校验库存。",
+   "reviewClass": ""
+  },
   {
    "title": "模块顺序与独立保存",
    "body": "依次展示在途适用店铺、在途品类、接单时限、活动商家缺货派单品类配置。统一模块样式，各模块独立保存和取消；在途品类直接在卡片中编辑。",
@@ -5560,26 +5613,29 @@ const prdHighlights={
   {
    "title": "派单顺序：库存筛选后按在租订单时间",
    "body": "同客户、同三级品类的在租商家去重，排除不符合库存及缺货条件的商家后，按关联在租订单创单时间从近到远派单；不按缺货数量排序。在途优先于自动派单，不使用同城、同省就近排序。",
-   "reviewClass": "prd-publish-current"
+   "reviewClass": ""
   },
   {
    "title": "统一锁库",
-   "body": "实际派给活动报名商家即锁定下单数量；拒单或租用前转出释放本次锁定，接单保留锁定，已扣流量不返还。"
-  },
-  {
-   "title": "与店铺等待配置衔接",
-   "body": "有合格在途商家立即派出；首次无可派在途商家时，按总配置的共用店铺等待配置处理。在途已派后候选耗尽立即进入后续链路，不重复等待。",
-   "reviewClass": "prd-publish-current"
+   "body": "按照原来的派单活动商家库存锁定逻辑执行。",
+   "reviewClass": ""
   }
  ],
  "activity": [
+  {
+   "title": "库存只在开始时筛选",
+   "body": "开始时按本阶段缺货配置排除库存不符合的商家；后续从筛选后的商家中按派单规则选择，不在派出或转派时重复校验库存。",
+   "reviewClass": ""
+  },
   {
    "title": "新增列：是否关联派单规则",
    "body": "按平台、商品ID、商家ID核对商品规则是否配置该商家，显示已关联或未关联；通常只关联一个平台。点击已关联入口进入对应快租／闪租规则页，按商品ID精确筛选；关联不等于本单可派。"
   },
   {
    "title": "新增筛选：最近更新时间、关联状态",
-   "body": "紧接“是否可派单”放置。更新时间用双日历范围选择，可填时间，仅选日期时包含起止全天；关联状态可选全部、已关联、未关联。与其他条件同时满足，点击查询生效，重置清空。"
+   "emphasis": "关联状态可选“已关联”“未关联”，留空表示全部，提示“请选择关联状态”",
+   "reviewClass": "",
+   "body": "紧接“是否可派单”放置。更新时间用双日历范围选择，可填时间，仅选日期时包含起止全天；关联状态可选“已关联”“未关联”，留空表示全部，提示“请选择关联状态”。与其他条件同时满足，点击查询生效，重置清空。"
   },
   {
    "title": "新增规则：活动库存校验与缺货上限",
@@ -5587,7 +5643,8 @@ const prdHighlights={
   },
   {
    "title": "统一锁库：自动、在途、人工一致",
-   "body": "实际派给活动报名商家均锁定下单数量；拒单或租用前转出释放该次锁定，再由下一商家锁库。接单保留锁定，已扣流量不返还；人工派单允许零、负库存及超过缺货上限。"
+   "body": "按照原来的派单活动商家库存锁定逻辑执行。",
+   "reviewClass": ""
   }
  ],
  "crmInventory": [
@@ -5648,26 +5705,22 @@ const prdHighlights={
   }
  ]
 };
-for(const key of ['switch','transit','crmInventory','crmProducts'])prd[key]='<section class="prd-section"><h3 class="">品类选择</h3><p class="">全局统一使用级联单选：悬停品类或点击右箭头查看下级，点击圆圈或名称选定该层级，回显完整路径。缺货、就近及CRM查询可选任意层级；在租订单须选完整三级品类。展开或关闭弹层不改变已选值，支持清空、Esc和点击外部关闭。</p></section>'+(prd[key]||'');
+for(const key of ['switch','transit','crmInventory','crmProducts']){
+ const categoryScopeCopy={
+  switch:'本页就近、缺货配置使用级联品类选择，可选一级、二级或三级，回显完整路径；命中层级及父子级覆盖按各模块规则执行。',
+  transit:'在途适用品类可选一级、二级或三级，支持添加多个标签，父级包含全部下级；活动商家缺货配置按单条品类选择任意层级，两组分别保存。',
+  crmInventory:'本页查询品类使用级联单选，可选一级、二级或三级，选择父级时包含全部下级商品，回显完整路径。',
+  crmProducts:'商品列表查询品类使用级联单选，可选一级、二级或三级，选择父级时包含全部下级商品，回显完整路径。'
+ };
+ prd[key]='<section class="prd-section"><h3 class="">品类选择</h3><p class="">'+categoryScopeCopy[key]+' 悬停品类或点击右箭头查看下级，点击圆圈或名称选定该层级；展开或关闭弹层不改变已选值，支持清空、Esc和点击外部关闭。</p></section>'+(prd[key]||'');
+}
 const compactOriginalPrd=setPrd;
 setPrd=function(key,title){compactOriginalPrd(key,title);const host=$('#prdContent');if(!host.children.length)return;
  const summary=document.createElement('section');summary.className='prd-section prd-brief';const points=prdHighlights[key];
  if(!points){return;}
  const reviewClass=key==='history'?'':'';
- summary.innerHTML='<h3 class="'+reviewClass+'">重点说明</h3><ul class="'+reviewClass+'">'+points.map(point=>{const pointClass=point.reviewClass||reviewClass;return typeof point==='string'?'<li class="'+pointClass+'">'+simEscape(point)+'</li>':'<li class="prd-module-point '+pointClass+'"><strong>'+simEscape(point.title)+'</strong><span>'+simEscape(point.body)+'</span></li>';}).join('')+'</ul>';
+ summary.innerHTML='<h3 class="'+reviewClass+'">重点说明</h3><ul class="'+reviewClass+'">'+points.map(point=>{const pointClass=point.reviewClass||reviewClass;return typeof point==='string'?'<li class="'+pointClass+'">'+simEscape(point)+'</li>':'<li class="prd-module-point '+pointClass+'"><strong>'+simEscape(point.title)+'</strong><span>'+(point.emphasis?simEscape(point.body).replace(simEscape(point.emphasis),'<strong>'+simEscape(point.emphasis)+'</strong>'):simEscape(point.body))+'</span></li>';}).join('')+'</ul>';
  const details=document.createElement('details');details.className='prd-full-details';details.innerHTML='<summary><b class="prd-detail-closed">查看详情</b><b class="prd-detail-open">收起详情</b><span>完整规则、边界与操作说明</span></summary><div class="prd-full-body"></div>';details.querySelector('div').append(...host.childNodes);host.replaceChildren(summary,details);
-};
-setPrd(currentView);
-</script><script>// Only included when the user explicitly requests publication change colors.
-const publicationHighlightStyle=document.createElement('style');
-publicationHighlightStyle.textContent='.prd .prd-publish-current,.prd .prd-publish-current td{color:#7a4ba0!important}.prd .publication-change-key{margin:0 0 18px;padding:10px 12px;border:1px solid #dbcce6;background:#faf6fd;border-radius:5px;color:#7a4ba0;font-size:12px;line-height:1.7}.publication-change-key strong{color:inherit}';
-document.head.append(publicationHighlightStyle);
-const beforePublicationHighlightPrd=setPrd;
-setPrd=function(key,title){
- beforePublicationHighlightPrd(key,title);
- const host=document.getElementById('prdContent');
- if(!host.querySelector('.prd-publish-current'))return;
- const marker=document.createElement('p');marker.className='publication-change-key';marker.innerHTML='<strong>v1.1 本次调整</strong><br>紫色文字为本次更新内容。';host.prepend(marker);
 };
 setPrd(currentView);
 </script></body>

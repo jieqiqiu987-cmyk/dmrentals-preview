@@ -1,14 +1,14 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-07T19:51:47+08:00",
+  "updatedAt": "2026-12-09T16:11:20+08:00",
   "sites": [
     {
       "slug": "nearby-dispatch-rules",
       "name": "就近派单规则需求",
-      "summary": "展示自动派单、在途与库存规则：库存仅筛选资格，合格商家就近优先；支持共用店铺等待配置，v1.1调整内容以紫色标注。",
+      "summary": "展示自动派单、在途与活动库存规则，支持店铺等待、就近优先、缺货品类配置及PRD关联模块跳转。",
       "path": "previews/nearby-dispatch-rules/",
       "createdAt": "2026-11-16T18:55:19+08:00",
-      "updatedAt": "2026-12-07T19:51:47+08:00"
+      "updatedAt": "2026-12-09T16:11:20+08:00"
     },
     {
       "slug": "order-fee-display",
