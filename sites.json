@@ -1,7 +1,15 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-09T16:11:20+08:00",
+  "updatedAt": "2026-12-15T00:17:44+08:00",
   "sites": [
+    {
+      "slug": "merchant-asset-access",
+      "name": "商家资产管理接入",
+      "summary": "展示商家资产系统创建、关联、账号角色和订单发货交互及规则。",
+      "path": "previews/merchant-asset-access/",
+      "createdAt": "2026-12-02T10:08:03+08:00",
+      "updatedAt": "2026-12-15T00:17:44+08:00"
+    },
     {
       "slug": "nearby-dispatch-rules",
       "name": "就近派单规则需求",
@@ -17,14 +25,6 @@
       "path": "previews/order-fee-display/",
       "createdAt": "2026-12-03T06:07:45.251Z",
       "updatedAt": "2026-12-03T07:15:52.009Z"
-    },
-    {
-      "slug": "merchant-asset-access",
-      "name": "商家资产管理接入",
-      "summary": "展示商家资产系统创建、关联、账号角色和订单发货交互及规则。",
-      "path": "previews/merchant-asset-access/",
-      "createdAt": "2026-12-02T10:08:03+08:00",
-      "updatedAt": "2026-12-02T10:08:03+08:00"
     },
     {
       "slug": "transit-dispatch-rule",
