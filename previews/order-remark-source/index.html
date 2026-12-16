@@ -206,10 +206,11 @@
  let orders=structuredClone(seed),currentId=orders[0].id,tab='ops',systemView='ops',returnFocus=null,toastTimer,submitting=false,editing=false,pendingDeletion=null;
  const dialog=$('#remarkDialog'),mask=$('#appMask'),form=$('#remarkForm'),list=$('#remarkList');
  // Temporary launch guidance; disable after the transition period.
- const merchantEntryGuideEnabled=true,entryGuideKey='remark-add-entry-guide-v1:';
+ const entryGuideEnabled=true,entryGuideKey='remark-add-entry-guide-v1:';
  const dismissedEntryGuides=new Set();
- function hasDismissedEntryGuide(){const account=order().merchant.account;try{return dismissedEntryGuides.has(account)||localStorage.getItem(entryGuideKey+account)==='dismissed'}catch{return dismissedEntryGuides.has(account)}}
- function dismissEntryGuide(){const account=order().merchant.account;dismissedEntryGuides.add(account);try{localStorage.setItem(entryGuideKey+account,'dismissed')}catch{}$('#remarkEntryGuide').hidden=true}
+ function entryGuideAccount(){return systemView==='merchant'?order().merchant.account:systemView==='ops'?'ops:admin':'crm:sales-a'}
+ function hasDismissedEntryGuide(){const account=entryGuideAccount();try{return dismissedEntryGuides.has(account)||localStorage.getItem(entryGuideKey+account)==='dismissed'}catch{return dismissedEntryGuides.has(account)}}
+ function dismissEntryGuide(){const account=entryGuideAccount();dismissedEntryGuides.add(account);try{localStorage.setItem(entryGuideKey+account,'dismissed')}catch{}$('#remarkEntryGuide').hidden=true}
  function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,2400)}
  function order(){return orders.find(o=>o.id===currentId)}
  function renderOrders(){
@@ -251,7 +252,7 @@
   $('#remarkScope').textContent=crmEditing?'当前备注商家与运营均可见。':tab==='ops'?'展示本订单全部备注，包含商家不可见的内容。':'展示商家实际可见的备注内容。';
   $('#remarkScope').hidden=!crmEditing&&(systemView!=='ops'||editing);
   form.hidden=!editing||!canAdd();$('#noteVisibilityField').hidden=systemView!=='ops';$('#addRemark').hidden=!canAdd();$('#addRemark').textContent=editing?'确认添加':'添加备注';$('#addRemark').setAttribute('aria-expanded',String(editing));dialog.classList.toggle('is-editing',editing);$('#cancelRemarks').textContent=systemView==='crm'&&!editing?'关闭':'取消';
-  $('#remarkEntryGuide').hidden=!(merchantEntryGuideEnabled&&systemView==='merchant'&&!editing&&!hasDismissedEntryGuide());
+  $('#remarkEntryGuide').hidden=!(entryGuideEnabled&&canAdd()&&!editing&&!hasDismissedEntryGuide());
  }
  function setEditing(value,focus=true){if(value)setFiltersOpen(false);editing=value;if(!value)clearDraft();updateCompose();renderPrd();if(focus)(value?$('#remarkText'):canAdd()?$('#addRemark'):$('#cancelRemarks')).focus({preventScroll:true})}
  function renderNotes(preserveScroll=false){
@@ -276,7 +277,7 @@
   if(pendingDeletion){$('#prdContent').innerHTML='<h3>删除备注</h3><p>仅可删除本商家手动填写的备注。确认后商家端隐藏，运营后台保留原内容并记录删除商家名称、账号和时间。</p>';return}
   if(editing){$('#prdContent').innerHTML='<h3>添加备注</h3><p>可多次上传多个附件，每个附件支持查看、移除。填写完成后点击“确认添加”；点击“取消”收起编辑区，返回备注浏览。</p><p>沿用原字段校验，提交后归为“人工备注”，操作按钮固定在弹窗底部。</p>'+(systemView==='ops'?'<h3>商家可见性</h3><p>默认选中“商家不可见”，可在提交前改为“商家可见”。取消编辑不保存。</p>':systemView==='crm'?'<p>底部提示“当前备注商家与运营均可见。”，提交后商家与运营均可查看。</p>':'');return}
   const debitPrd=systemView==='crm'&&tab==='debit'?'<h3>代扣分类</h3><p>人工代扣为“操作记录”，保留运营账号；自动扣款、系统押金抵扣为“系统自动”。</p>':'';
-  $('#prdContent').innerHTML=(systemView==='crm'?'<h3>页签范围</h3><p>页签为“运营备注、商家可见、代扣备注”。运营备注展示 CRM 可见记录；商家可见展示商家实际可见内容；代扣备注展示自动扣款、押金抵扣及用户、运营操作记录。</p>':systemView==='merchant'?'<h3>展示范围</h3><p>直接展示商家可见的记录，不展示页签和筛选入口。</p>':scopePrd)+debitPrd+(systemView==='merchant'?'<h3>标签展示</h3><p>人工填写显示“人工备注”；商家操作显示“操作记录”。其他来源隐藏类型标签，正文按原可见范围展示。</p>':commonPrd)+'<h3>身份展示</h3><p>'+(systemView==='ops'?'用户显示“【用户】 名称-完整手机号”，保留运营、销售及商家的人员信息。':systemView==='merchant'?'用户手机号隐藏中间四位；运营手动备注与操作记录只显示“【平台】”，不显示运营姓名、账号。':'商家与用户手机号隐藏中间四位，保留名称。')+'</p><h3>附件展示</h3><p>可分批上传多个附件，提交前支持逐个查看、移除。文件显示文件名，图片显示缩略图；仅提交保留的附件。</p>'+(canAdd()?'<h3>添加交互</h3><p>底部固定操作按钮；点击“添加备注”展开编辑区，切换为“确认添加、取消”。编辑时取消仅收起编辑区。</p>':'')+(systemView==='merchant'?'<h3>上线引导</h3><p>浏览时在“添加备注”左侧显示轻提示“点击「添加备注」即可填写”。点击添加或关闭后，该商家账号不再提示。</p>':'')+(systemView==='ops'?'<h3>商家可见性</h3><p>商家可见性开关按照系统当前规则展示和操作。新增运营备注默认“商家不可见”；切换后同步更新商家端及“商家可见”页签。</p>':'')+(systemView==='merchant'?'<h3>删除备注</h3><p>可删除本商家手动备注；删除后商家端隐藏，运营后台保留原内容和删除商家名称、账号、时间。</p>':systemView==='ops'&&tab==='ops'?'<h3>已删除记录</h3><p>商家删除的手动备注仍保留，标记“已删除”，展示删除商家名称、账号和时间。</p>':'');
+  $('#prdContent').innerHTML=(systemView==='crm'?'<h3>页签范围</h3><p>页签为“运营备注、商家可见、代扣备注”。运营备注展示 CRM 可见记录；商家可见展示商家实际可见内容；代扣备注展示自动扣款、押金抵扣及用户、运营操作记录。</p>':systemView==='merchant'?'<h3>展示范围</h3><p>直接展示商家可见的记录，不展示页签和筛选入口。</p>':scopePrd)+debitPrd+(systemView==='merchant'?'<h3>标签展示</h3><p>人工填写显示“人工备注”；商家操作显示“操作记录”。其他来源隐藏类型标签，正文按原可见范围展示。</p>':commonPrd)+'<h3>身份展示</h3><p>'+(systemView==='ops'?'用户显示“【用户】 名称-完整手机号”，保留运营、销售及商家的人员信息。':systemView==='merchant'?'用户手机号隐藏中间四位；运营手动备注与操作记录只显示“【平台】”，不显示运营姓名、账号。':'商家与用户手机号隐藏中间四位，保留名称。')+'</p><h3>附件展示</h3><p>可分批上传多个附件，提交前支持逐个查看、移除。文件显示文件名，图片显示缩略图；仅提交保留的附件。</p>'+(canAdd()?'<h3>添加交互</h3><p>底部固定操作按钮；点击“添加备注”展开编辑区，切换为“确认添加、取消”。编辑时取消仅收起编辑区。</p>':'')+(canAdd()?'<h3>上线引导</h3><p>浏览时在“添加备注”左侧显示轻提示“点击「添加备注」即可填写”。点击添加或关闭后，当前账号在对应后台不再提示。</p>':'')+(systemView==='ops'?'<h3>商家可见性</h3><p>商家可见性开关按照系统当前规则展示和操作。新增运营备注默认“商家不可见”；切换后同步更新商家端及“商家可见”页签。</p>':'')+(systemView==='merchant'?'<h3>删除备注</h3><p>可删除本商家手动备注；删除后商家端隐藏，运营后台保留原内容和删除商家名称、账号、时间。</p>':systemView==='ops'&&tab==='ops'?'<h3>已删除记录</h3><p>商家删除的手动备注仍保留，标记“已删除”，展示删除商家名称、账号和时间。</p>':'');
  }
 
  function releaseDraftAttachment(file){URL.revokeObjectURL(file.url);objectUrls.delete(file.url);uploadedUrls.delete(file.url)}
@@ -304,7 +305,7 @@
  [$('#closeRemarks'),mask].forEach(b=>b.addEventListener('click',closeRemarks));
  $('#cancelRemarks').addEventListener('click',()=>editing?setEditing(false):closeRemarks());
  $('#dismissRemarkGuide').addEventListener('click',()=>{dismissEntryGuide();$('#addRemark').focus({preventScroll:true})});
- $('#addRemark').addEventListener('click',()=>{if(editing)form.requestSubmit();else{if(systemView==='merchant')dismissEntryGuide();setEditing(true)}});
+ $('#addRemark').addEventListener('click',()=>{if(editing)form.requestSubmit();else{dismissEntryGuide();setEditing(true)}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#deleteConfirm').open&&!$('#attachmentPreview').open&&!dialog.hidden){e.preventDefault();if(!$('#noteFilterPanel').hidden){if(closeFilterOptions(true))return;setFiltersOpen(false,true);return}if(editing)setEditing(false);else closeRemarks()}});
  $$('[data-tab]').forEach(b=>{b.addEventListener('click',()=>switchTab(b.dataset.tab));b.addEventListener('keydown',e=>{if(systemView!=='merchant'&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const tabs=systemView==='crm'?['ops','merchant','debit']:['ops','merchant'];const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;switchTab(tabs[next]);$('[data-tab="'+tab+'"]').focus()}})});
  const filterFields=[{select:'#noteTypeFilter',button:'#noteTypeButton',value:'#noteTypeValue',options:'#noteTypeOptions'},{select:'#noteActorFilter',button:'#noteActorButton',value:'#noteActorValue',options:'#noteActorOptions'}];
@@ -380,7 +381,7 @@
   $('.stage').scrollTop=0;openRemarks(currentId,focus);
  }
  $$('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
- $('#resetDemo').addEventListener('click',()=>{dismissedEntryGuides.clear();seed.forEach(item=>{try{localStorage.removeItem(entryGuideKey+item.merchant.account)}catch{}});uploadedUrls.forEach(url=>{URL.revokeObjectURL(url);objectUrls.delete(url)});uploadedUrls.clear();orders=structuredClone(seed);window.OrderBackdrop.reset();renderOrders();openRemarks(orders[0].id);toast('已恢复初始演示数据')});
+ $('#resetDemo').addEventListener('click',()=>{dismissedEntryGuides.clear();[...seed.map(item=>item.merchant.account),'ops:admin','crm:sales-a'].forEach(account=>{try{localStorage.removeItem(entryGuideKey+account)}catch{}});uploadedUrls.forEach(url=>{URL.revokeObjectURL(url);objectUrls.delete(url)});uploadedUrls.clear();orders=structuredClone(seed);window.OrderBackdrop.reset();renderOrders();openRemarks(orders[0].id);toast('已恢复初始演示数据')});
  window.addEventListener('beforeunload',()=>objectUrls.forEach(url=>URL.revokeObjectURL(url)));
  const workspace=$('#workspace'),splitter=$('#splitter'),widthKey='remark-source-prd-width';
  let preferred=360,drag=null;
