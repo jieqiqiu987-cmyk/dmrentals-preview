@@ -1,6 +1,6 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-16T20:26:22+08:00",
+  "updatedAt": "2026-12-17T01:11:55+08:00",
   "sites": [
     {
       "slug": "order-remark-source",
@@ -8,7 +8,7 @@
       "summary": "展示运营、商家与CRM三端备注分类、筛选、附件、新增删除交互及上线指引。",
       "path": "previews/order-remark-source/",
       "createdAt": "2026-12-16T20:21:05+08:00",
-      "updatedAt": "2026-12-16T20:26:22+08:00"
+      "updatedAt": "2026-12-17T01:11:55+08:00"
     },
     {
       "slug": "merchant-asset-access",
