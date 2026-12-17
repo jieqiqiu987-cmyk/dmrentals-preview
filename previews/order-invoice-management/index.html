@@ -1329,7 +1329,8 @@
         <p class="rule-hint">发票与抬头、必填项、金额计算及申请校验均沿用线上规则。</p>
         <table class="rules"><thead><tr><th scope="col">项目</th><th scope="col">要求</th></tr></thead>
           <tbody>
-            <tr><th scope="row">发票抬头</th><td>用户申请时沿用原资料，只读。主动开票时由商家填写</td></tr>
+            <tr><th scope="row">发票信息</th><td>有申请时自动带入，可修改票种、抬头和单位资料。修改仅用于本次开票，拆出的账期保留原资料</td></tr>
+            <tr><th scope="row">接收方式</th><td>用户申请沿用原手机号和邮箱，商家主动开票可编辑</td></tr>
             <tr><th scope="row">上下步切换<span class="prd-mark added" title="新增功能" aria-label="新增功能">新</span></th><td>同订单往返保留资料、账期、附件和备注</td></tr>
             <tr><th scope="row">取消或关闭</th><td>不保存，订单状态不变</td></tr>
           </tbody>
@@ -1404,7 +1405,7 @@
           <span id="billHint"></span>
           <label class="bill-total"><span id="billCount" class="muted"></span>发票金额<input class="form-control" id="invoiceAmount" readonly></label>
         </div>
-        <fieldset class="entry-fields">
+        <fieldset class="entry-fields" id="invoiceContacts">
         <div class="section-title">接收方式</div>
         <div class="form-grid"><label class="form-item"><span class="form-label required">手机号</span><input class="form-control" id="mobile" value="13800001001" placeholder="请输入手机号"><span class="error" data-error="mobile"></span></label><label class="form-item"><span class="form-label required">邮箱地址</span><input class="form-control" id="email" value="demo@example.com" placeholder="请输入接收电子发票邮箱"><span class="error" data-error="email"></span></label></div>
         </fieldset>
@@ -2062,13 +2063,13 @@
         invoiceDraft=null;clearErrors();
         $('#invoiceType').value='';$$('input[name="titleType"]').forEach(el=>el.checked=false);
         $$('#invoiceDialog [data-step-panel="1"] input.form-control:not([readonly])').forEach(el=>el.value='');
-        $$('#invoiceDialog .entry-fields').forEach(fieldset=>fieldset.disabled=!!request);
+        $('#invoiceContacts').disabled=!!request;
         if(request){
           $('#invoiceType').value=request.type===special?'special':'normal';
           const kind=request.kind===personal?'personal':'company';
           $('[name="titleType"][value="'+kind+'"]').checked=true;
           $('#titleName').value=request.name;
-          for(const key of ['taxNo','bankName','bankAccount','companyAddress','companyPhone'])$('#'+key).value=request[key]||'';
+          for(const key of unitFields)$('#'+key).value=request[key]||'';
         }
         $('#mobile').value=request?.mobile||order.mobile;
         $('#email').value=request?.email||order.email;
@@ -2104,8 +2105,28 @@
       }
       function clearErrors(){$$('.error').forEach(el=>el.textContent='')}
       function error(name,message){const el=$(`[data-error="${name}"]`);if(el)el.textContent=message}
-      function validateForm(){clearErrors();let ok=true;const type=$('#invoiceType').value,titleType=$('input[name="titleType"]:checked');if(!type){error('invoiceType','请选择发票类型');ok=false}if(!titleType){error('titleType','请选择抬头类型');ok=false}if(!$('#titleName').value.trim()){error('titleName','请输入公司/个人名称');ok=false}if($('#taxNo').required&&!$('#taxNo').value.trim()){error('taxNo','请输入单位税号');ok=false}if(type==='special'){['bankAccount','bankName','companyAddress','companyPhone'].forEach(id=>{if(!$('#'+id).value.trim()){error(id,'该字段为专用发票必填项');ok=false}})}if(!/^1\d{10}$/.test($('#mobile').value.trim())){error('mobile','请输入正确的11位手机号');ok=false}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim())){error('email','请输入正确的邮箱地址');ok=false}return ok}
-      function fillSummary(){const type=$('#invoiceType').value==='special'?'增值税专用发票':'增值税普通发票';$('#summaryTax').textContent=$('#taxNo').disabled?'':$('#taxNo').value.trim();$('#summaryTax').parentElement.hidden=!$('#summaryTax').textContent;$('#summaryType').textContent=type;$('#summaryTitle').textContent=$('#titleName').value.trim();$('#summaryMobile').textContent=$('#mobile').value.trim();$('#summaryEmail').textContent=$('#email').value.trim();$('#successTitle').textContent=$('#titleName').value.trim();$('#successEmail').textContent=$('#email').value.trim()}
+      function validateForm(){clearErrors();let ok=true;const type=$('#invoiceType').value,titleType=$('input[name="titleType"]:checked');if(!type){error('invoiceType','请选择发票类型');ok=false}if(!titleType){error('titleType','请选择抬头类型');ok=false}if(!$('#titleName').value.trim()){error('titleName','请输入公司/个人名称');ok=false}if($('#taxNo').required&&!$('#taxNo').value.trim()){error('taxNo','请输入单位税号');ok=false}if(type==='special'){['bankAccount','bankName','companyAddress','companyPhone'].forEach(id=>{if(!$('#'+id).value.trim()){error(id,'该字段为专用发票必填项');ok=false}})}if($('#invoiceContacts').disabled)return ok;if(!/^1\d{10}$/.test($('#mobile').value.trim())){error('mobile','请输入正确的11位手机号');ok=false}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#email').value.trim())){error('email','请输入正确的邮箱地址');ok=false}return ok}
+      const unitFields=['taxNo','bankName','bankAccount','companyAddress','companyPhone'];
+      function readInvoiceInfo(){
+        const info={
+          type:$('#invoiceType').value==='special'?special:standard,
+          kind:$('input[name="titleType"]:checked').value==='company'?'企业':personal,
+          name:$('#titleName').value.trim()
+        };
+        for(const key of unitFields){
+          const input=$('#'+key);
+          if(!input.disabled&&input.value.trim())info[key]=input.value.trim();
+        }
+        return info;
+      }
+      function fillSummary(){
+        $('#summaryTax').textContent=invoiceDraft.taxNo||'';
+        $('#summaryTax').parentElement.hidden=!invoiceDraft.taxNo;
+        $('#summaryType').textContent=invoiceDraft.type;
+        $('#summaryTitle').textContent=$('#successTitle').textContent=invoiceDraft.name;
+        $('#summaryMobile').textContent=$('#mobile').value.trim();
+        $('#summaryEmail').textContent=$('#successEmail').textContent=$('#email').value.trim();
+      }
       function applyTitleRules(isSpecial,personalOption,unitOption,tax,extras){
         if(isSpecial)unitOption.checked=true;
         personalOption.disabled=isSpecial;
@@ -2172,13 +2193,7 @@
         if(invoiceRequest)return saveRecord(invoiceRequest,'complete',bills);
         const item={...base,order:currentOrder.order,shop:currentOrder.shop,platform:currentOrder.platform,...invoiceDraft,
           id:'new'+Date.now(),source:direct,status:issued,file:currentFile,note:$('#directNote').value.trim(),issuedAt:time(),
-          type:$('#summaryType').textContent,kind:$('input[name="titleType"]:checked').value==='company'?'企业':personal,name:$('#summaryTitle').textContent,
           mobile:$('#summaryMobile').textContent,email:$('#summaryEmail').textContent};
-        if($('#summaryTax').textContent)item.taxNo=$('#summaryTax').textContent;
-        for(const field of ['bankAccount','bankName','companyAddress','companyPhone']){
-          const input=$('#'+field);
-          if(!input.disabled&&input.value.trim())item[field]=input.value.trim();
-        }
         records.unshift(item);notifyInvoice(item);showInvoiceSuccess(item);
       }
       function showInvoiceSuccess(item,resultText=''){
@@ -2533,6 +2548,11 @@
             records.splice(records.indexOf(item)+1,0,...parts);
             outcome=miniPeriods(bills)+'已开票，'+parts.map(r=>periods(r)+r.status).join('，');
           }
+          // 先拆出沿用用户原资料的账期，再更新本次开具的记录。
+          if(wizardBills){
+            for(const key of unitFields)delete item[key];
+            Object.assign(item,invoiceDraft);
+          }
           item.periods=bills.map(bill=>bill.number);
           item.amount=total(bills);
           item.note=$(wizardBills?'#directNote':'#recordNote').value.trim();
@@ -2588,10 +2608,10 @@
         const bills=refreshAmount();
         if($('#nextBtn').disabled)return;
         if(invoiceRequest&&$('#partialReason').required&&!validateReason($('#partialReason')))return;
-        if(!invoiceRequest&&!validateForm()){
+        if(!validateForm()){
           const invalid=$('.error:not(:empty)');invalid?.scrollIntoView({block:'center'});return;
         }
-        invoiceDraft={periods:bills.map(bill=>bill.number),amount:total(bills)};
+        invoiceDraft={...readInvoiceInfo(),periods:bills.map(bill=>bill.number),amount:total(bills)};
         $('#periodResult').textContent=$('#periodSummary').textContent=periods(invoiceDraft);
         $$('#invoiceDialog [data-amount]').forEach(element=>element.textContent=money(invoiceDraft.amount));
         fillSummary();
@@ -3377,7 +3397,11 @@
         }
         let buttons=key==='ledger'&&page==='ledger'?{pick:'开票',process:'开票完成',reject:'拒绝开票',edit:'修改发票',...group}:{...group};
         if(key==='choose'&&adjusting)buttons.next='确定';
-        if(key==='form'&&invoiceRequest)buttons={original:'用户原选',partial:'剩余待开票',denyRest:'剩余拒绝开票',change:'商家加开',ready:'下一步'};
+        if(key==='form'&&invoiceRequest)buttons={
+          original:'用户原选',partial:'剩余待开票',denyRest:'剩余拒绝开票',change:'商家加开',
+          formPerson:group.formPerson,formCompany:group.formCompany,formSpecial:group.formSpecial,
+          formError:group.formError,ready:group.ready
+        };
         if(key==='upload'&&invoiceRequest)buttons={...buttons,mail:'邮件免传'};
 
         const samples=standalone[key]||[];

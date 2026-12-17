@@ -1,6 +1,6 @@
 {
   "repository": "jieqiqiu987-cmyk/dmrentals-preview",
-  "updatedAt": "2026-12-17T22:57:22+08:00",
+  "updatedAt": "2026-12-17T23:50:52+08:00",
   "sites": [
     {
       "slug": "order-invoice-management",
@@ -8,7 +8,7 @@
       "summary": "演示小程序按账期申请与查票、商家主动上传和部分开票、运营核对发票明细。",
       "path": "previews/order-invoice-management/",
       "createdAt": "2026-12-17T22:57:22+08:00",
-      "updatedAt": "2026-12-17T22:57:22+08:00"
+      "updatedAt": "2026-12-17T23:50:52+08:00"
     },
     {
       "slug": "order-remark-source",
