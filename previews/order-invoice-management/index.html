@@ -1080,18 +1080,18 @@
         </section>
       </div>
       <div class="prd-view" data-prd="order">
-        <h3>01　订单卡片「更多」<span data-info="订单进入租用阶段后，可从「更多」上传或查看发票。" data-proto=".more-wrap:has(.new-entry:not([hidden])) .more-button" class="prd-mark added" title="新增功能" aria-label="新增功能">新</span></h3>
-        <table class="rules"><thead><tr><th scope="col">订单条件</th><th scope="col">发票入口</th></tr></thead>
+        <h3>01　更多 → 上传发票<span data-info="订单进入租用阶段且有已付账期时，统一从「更多 → 上传发票」进入。" data-proto=".more-wrap:has(.new-entry:not([hidden])) .more-button" class="prd-mark added" title="新增功能" aria-label="新增功能">新</span></h3>
+        <table class="rules"><thead><tr><th scope="col">订单条件</th><th scope="col">入口与操作</th></tr></thead>
           <tbody>
             <tr><th scope="row">租用前或已取消</th><td>隐藏入口，即使已付款</td></tr>
             <tr><th scope="row">全部未支付</th><td>不显示</td></tr>
             <tr><th scope="row">有待开票申请</th><td>在「开票信息」带入申请资料，默认勾选用户原选账期</td></tr>
-            <tr><th scope="row">有可开票账期</th><td>「上传发票」由商家填写资料并上传，无需用户先申请</td></tr>
-            <tr><th scope="row">已付账期均已开票</th><td>「查看发票」进入本订单开票列表</td></tr>
+            <tr><th scope="row">有可开票账期</th><td>商家填写资料并上传，无需用户先申请</td></tr>
+            <tr><th scope="row">已付账期均已开票</th><td>仍显示「上传发票」。点击对应账期的「查看」定位开票记录，不可重复上传</td></tr>
           </tbody>
         </table>
         <p class="rule-hint">从租用中起适用，含归还中、完结中及交易完成。逾期、超时按实际履约阶段判断。</p>
-        <h3>02　处理与同步<span data-info="有待开票申请时优先处理原申请，已全部开票时可查看本订单记录。" data-proto=".new-entry:not([hidden])" class="prd-mark added" title="新增功能" aria-label="新增功能">新</span></h3>
+        <h3>02　处理与同步<span data-info="优先处理待开票申请。已开票账期可点击「查看」定位记录。" data-proto=".new-entry:not([hidden])" class="prd-mark added" title="新增功能" aria-label="新增功能">新</span></h3>
         <table class="rules"><thead><tr><th scope="col">环节</th><th scope="col">规则</th></tr></thead>
           <tbody>
             <tr><th scope="row">打开弹窗</th><td>重新查询剩余可开金额。订单号、店铺、已付金额及可开期数只读</td></tr>
@@ -1906,7 +1906,7 @@
         const viewOnly=!available.length;
         dialog.classList.toggle('view-only',viewOnly);
         $('#cancelBtn').textContent=viewOnly?'关闭':'取消';
-        $('#billHint').textContent=viewOnly?'当前没有可开票期数。':invoiceRequest?'请至少保留一期用户原选账期，可加开其他已支付的可用账期。':'仅支持勾选已支付、未开票且未申请的期数，可多选。';
+        $('#billHint').textContent=viewOnly?'已付账期均已开票，点击对应账期的「查看」可查阅发票。':invoiceRequest?'请至少保留一期用户原选账期，可加开其他已支付的可用账期。':'仅支持勾选已支付、未开票且未申请的期数，可多选。';
         $('#billChoices').innerHTML=bills.map(bill=>{
           const mine=invoiceRequest&&bill.record===invoiceRequest;
           const status=mine?'已支付<span class="request-tag">用户原选</span>':bill.record?.status||(bill.paid?'已支付、未开票':'未支付');
@@ -1981,9 +1981,7 @@
       }
       function render(){
         cards.forEach((card,index)=>{
-          const {canEnter,request,free}=orderAvailability(orders[index]),entry=card.querySelector('.new-entry');
-          entry.hidden=!canEnter;
-          entry.textContent=request||free.length?'上传发票':'查看发票';
+          card.querySelector('.new-entry').hidden=!orderAvailability(orders[index]).canEnter;
         });
         renderLedger();filterOrders();
       }
@@ -2084,7 +2082,7 @@
       function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
       function setStep(next){
         const ledger=dialog.classList.contains('from-ledger');
-        $('#dialogTitle').textContent=next===0?'选择订单':dialog.classList.contains('view-only')?'查看发票':'上传发票';
+        $('#dialogTitle').textContent=next===0?'选择订单':'上传发票';
         $$('[data-step-panel]').forEach(el=>el.hidden=Number(el.dataset.stepPanel)!==next);
         $$('[data-step-indicator]').forEach(el=>{
           const n=Number(el.dataset.stepIndicator);
@@ -3395,6 +3393,7 @@
             if(button)openQuick(button.dataset.quick,button.textContent);
           };
         }
+        box.hidden=key==='form'&&dialog.classList.contains('view-only');
         let buttons=key==='ledger'&&page==='ledger'?{pick:'开票',process:'开票完成',reject:'拒绝开票',edit:'修改发票',...group}:{...group};
         if(key==='choose'&&adjusting)buttons.next='确定';
         if(key==='form'&&invoiceRequest)buttons={
